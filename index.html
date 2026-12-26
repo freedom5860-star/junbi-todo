@@ -75,7 +75,7 @@ function render(){
    <button class="btn" onclick="addPreset()">＋ あたらしく つくる</button>
    <button class="btn" onclick="view='palette';log('せってい→いつものタスクの編集');render()">いつものタスクを へんしゅう</button>
    <button class="btn" onclick="view='list';log('せってい→スタート');render()">もどる</button>
-   <p class="small" style="text-align:center;color:#777">じゅんび 0.1.2</p>
+   <p class="small" style="text-align:center;color:#777">じゅんび 0.1.3</p>
   </div></div>`;
  }
  if(view==='edit'){
@@ -85,7 +85,7 @@ function render(){
    <p class="small">タスクを ならべるのが いちばん だいじ</p><div class="col">`+
    p.tasks.map((t,i)=>`<div class="box" data-task="${i}"><span class="handle" role="button" tabindex="0" aria-label="${esc(t[1])}をドラッグしてならべかえ" onpointerdown="dragStart(event,${i})">≡</span><span>${t[0]} ${esc(t[1])}</span>
      <button aria-label="${esc(t[1])}を1ぷんへらす" onclick="chTime(${i},-1)">−</button><span>${t[2]}ぷん</span><button aria-label="${esc(t[1])}を1ぷんふやす" onclick="chTime(${i},1)">＋</button>
-     <button style="margin-left:auto;padding-left:36px" aria-label="${esc(t[1])}をけす" onclick="delTask(${i})">✕</button></div>`).join('')+
+     <button style="margin-left:auto;padding-left:36px" aria-label="${esc(t[1])}をけす" onclick="delTask(${i})">✕ けす</button></div>`).join('')+
    `<div class="row"><span>いつものタスク:</span>${PALETTE.map((t,k)=>`<button class="btn" style="font-size:17px" onclick="addPalette(${k})">${t[0]} ${t[1]}</button>`).join('')}</div>
     <div class="row"><label>タスク名 <input type="text" id="newname" placeholder="例: きがえ"></label><button class="btn" onclick="addTask()">＋ ついか</button></div>
     <hr><p class="small">せってい（たまに かえる）</p>
@@ -131,26 +131,31 @@ function setGoalTime(v){if(!v)return;const[h,m]=v.split(':').map(Number);const n
 function goEdit(i){cur=i;isNew=false;editReturn='settings';view='edit';log('せってい→編集');render();}
 function addPreset(){presets.push({name:'あたらしい じゅんび',mode:'mabusu',tasks:[]});cur=presets.length-1;isNew=true;editReturn='settings';view='edit';log('せってい→新しい準備の編集');render();}
 function chTime(i,d){const t=presets[cur].tasks[i];t[2]=Math.max(1,t[2]+d);render();}
-let dragIdx=-1;
-function dragStart(e,i){dragIdx=i;const moveEv=ev=>{const el=document.elementFromPoint(ev.clientX,ev.clientY);const box=el&&el.closest?el.closest('[data-task]'):null;if(box){const j=Number(box.dataset.task);if(j!==dragIdx){const tasks=presets[cur].tasks;const[t]=tasks.splice(dragIdx,1);tasks.splice(j,0,t);dragIdx=j;render();}}};
-const up=()=>{document.removeEventListener('pointermove',moveEv);document.removeEventListener('pointerup',up);dragIdx=-1;};
+let dragIdx=-1,dragTarget=-1;
+function dragStart(e,i){dragIdx=i;dragTarget=i;e.preventDefault();
+const moveEv=ev=>{const el=document.elementFromPoint(ev.clientX,ev.clientY);const box=el&&el.closest?el.closest('[data-task]'):null;
+ document.querySelectorAll('[data-task]').forEach(b=>b.style.outline='');
+ if(box){dragTarget=Number(box.dataset.task);box.style.outline='3px solid #2e7d3b';}};
+const up=()=>{document.removeEventListener('pointermove',moveEv);document.removeEventListener('pointerup',up);
+ if(dragTarget>=0&&dragTarget!==dragIdx){const tasks=presets[cur].tasks;const[t]=tasks.splice(dragIdx,1);tasks.splice(dragTarget,0,t);}
+ dragIdx=-1;dragTarget=-1;render();};
 document.addEventListener('pointermove',moveEv);document.addEventListener('pointerup',up);}
-function move(i,d){const a=presets[cur].tasks,j=i+d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];render();}
+function move(i,d){const t=presets[cur].tasks,j=i+d;if(j<0||j>=t.length)return;[t[i],t[j]]=[t[j],t[i]];render();}
 function delTask(i){presets[cur].tasks.splice(i,1);render();}
-function delPreset(){if(presets.length<=1){alert('さいごの1つは けせません');return;}if(!confirm('この じゅんびを けしますか'))return;presets.splice(cur,1);cur=0;view='settings';log('編集→せってい（削除）');render();}
+function addTask(){const n=$('#newname').value.trim()||'タスク';presets[cur].tasks.push(['⭐',n,5]);render();}
+function startRun(){acquireWake();
+ const p=presets[cur], buf=Math.max(0,goalMin-total(p));
+ run={idx:0,elapsed:0,total:0,startAt:Date.now(),taskStart:0,freeStart:0,goal:goalMin,startClock:fmtClock(p.mode==='mae'?buf:0),mode:p.mode,free:p.mode==='mae'?buf:0,
+      freeStart:p.mode==='mae'?buf:0,alloc:p.tasks.map(t=>t[2]+(p.mode==='mabusu'&&p.tasks.length?buf/p.tasks.length:0))};
+ view='run';log('開始設定→'+(run.free>0?'自由時間':'実行中'));
+ clearInterval(timer);timer=setInterval(tick,250);render();
+}
 function addPalette(k){presets[cur].tasks.push([...PALETTE[k]]);render();}
 function delPalette(k){PALETTE.splice(k,1);render();}
 function addPaletteTask(){const n=$('#palname').value.trim();if(!n)return;PALETTE.push(['⭐',n,5]);render();}
 function chgPalette(k,d){PALETTE[k][2]=Math.max(1,Math.min(120,PALETTE[k][2]+d));render();}
 function setPaletteMin(k,v){PALETTE[k][2]=Math.max(1,Math.min(120,Number(v)||1));render();}
-function addTask(){const n=$('#newname').value.trim()||'タスク';const t=['⭐',n,5];presets[cur].tasks.push(t);render();}
-function startRun(){acquireWake();
- const p=presets[cur], buf=Math.max(0,goalMin-total(p));
- run={idx:0,elapsed:0,total:0,startAt:Date.now(),taskStart:0,freeStart:0,goal:goalMin,startClock:fmtClock(presets[cur].mode==='mae'?buf:0),mode:presets[cur].mode,free:presets[cur].mode==='mae'?buf:0,
-      freeStart:presets[cur].mode==='mae'?buf:0,alloc:p.tasks.map(t=>t[2]+(presets[cur].mode==='mabusu'&&p.tasks.length?buf/p.tasks.length:0))};
- view='run';log('開始設定→'+(run.free>0?'自由時間':'実行中'));
- clearInterval(timer);timer=setInterval(tick,250);render();
-}
+function delPreset(){if(presets.length<=1){alert('さいごの1つは けせません');return;}if(!confirm('この じゅんびを けしますか'))return;presets.splice(cur,1);cur=0;view='settings';log('編集→せってい（削除）');render();}
 function stopRun(){if(wakeLock){wakeLock.release().catch(()=>{});wakeLock=null;}clearInterval(timer);run=null;}
 function tick(){
  if(!run||view!=='run')return;
