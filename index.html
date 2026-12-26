@@ -75,7 +75,7 @@ function render(){
    <button class="btn" onclick="addPreset()">＋ あたらしく つくる</button>
    <button class="btn" onclick="view='palette';log('せってい→いつものタスクの編集');render()">いつものタスクを へんしゅう</button>
    <button class="btn" onclick="view='list';log('せってい→スタート');render()">もどる</button>
-   <p class="small" style="text-align:center;color:#777">じゅんび 0.1.1</p>
+   <p class="small" style="text-align:center;color:#777">じゅんび 0.1.2</p>
   </div></div>`;
  }
  if(view==='edit'){
@@ -85,7 +85,7 @@ function render(){
    <p class="small">タスクを ならべるのが いちばん だいじ</p><div class="col">`+
    p.tasks.map((t,i)=>`<div class="box" data-task="${i}"><span class="handle" role="button" tabindex="0" aria-label="${esc(t[1])}をドラッグしてならべかえ" onpointerdown="dragStart(event,${i})">≡</span><span>${t[0]} ${esc(t[1])}</span>
      <button aria-label="${esc(t[1])}を1ぷんへらす" onclick="chTime(${i},-1)">−</button><span>${t[2]}ぷん</span><button aria-label="${esc(t[1])}を1ぷんふやす" onclick="chTime(${i},1)">＋</button>
-     <button aria-label="${esc(t[1])}をけす" onclick="delTask(${i})">✕</button></div>`).join('')+
+     <button style="margin-left:auto;padding-left:36px" aria-label="${esc(t[1])}をけす" onclick="delTask(${i})">✕</button></div>`).join('')+
    `<div class="row"><span>いつものタスク:</span>${PALETTE.map((t,k)=>`<button class="btn" style="font-size:17px" onclick="addPalette(${k})">${t[0]} ${t[1]}</button>`).join('')}</div>
     <div class="row"><label>タスク名 <input type="text" id="newname" placeholder="例: きがえ"></label><button class="btn" onclick="addTask()">＋ ついか</button></div>
     <hr><p class="small">せってい（たまに かえる）</p>
@@ -101,7 +101,7 @@ function render(){
    PALETTE.map((t,k)=>`<div class="box"><span>${t[0]} ${esc(t[1])}</span>
     <span><button aria-label="${esc(t[1])}の時間を減らす" ${t[2]<=1?'disabled':''} onclick="chgPalette(${k},-1)">−</button> <input type="number" min="1" max="120" value="${t[2]}" style="width:70px" aria-label="${esc(t[1])}の時間（分）" onchange="setPaletteMin(${k},this.value)">ぷん <button aria-label="${esc(t[1])}の時間を増やす" ${t[2]>=120?'disabled':''} onclick="chgPalette(${k},1)">＋</button></span>
     <button aria-label="${esc(t[1])}をいつものタスクから消す" onclick="delPalette(${k})">✕ けす</button></div>`).join('')+
-   `<div class="row"><label>タスク名 <input type="text" id="palname" placeholder="例: はみがき"></label><label>時間 <input type="number" id="palmin" value="5" min="1" max="120" style="width:80px">ぷん</label><button class="btn" onclick="addPaletteTask()">＋ ついか</button></div>
+   `<div class="row"><label>タスク名 <input type="text" id="palname" placeholder="例: はみがき"></label><button class="btn" onclick="addPaletteTask()">＋ ついか</button></div>
    <button class="btn" onclick="view='settings';log('いつものタスクの編集→せってい');render()">もどる</button></div></div>`;
  }
  if(view==='run'&&run) renderRun();
@@ -140,7 +140,7 @@ function delTask(i){presets[cur].tasks.splice(i,1);render();}
 function delPreset(){if(presets.length<=1){alert('さいごの1つは けせません');return;}if(!confirm('この じゅんびを けしますか'))return;presets.splice(cur,1);cur=0;view='settings';log('編集→せってい（削除）');render();}
 function addPalette(k){presets[cur].tasks.push([...PALETTE[k]]);render();}
 function delPalette(k){PALETTE.splice(k,1);render();}
-function addPaletteTask(){const n=$('#palname').value.trim();if(!n)return;const m=Math.max(1,Math.min(120,Number($('#palmin').value)||5));PALETTE.push(['⭐',n,m]);render();}
+function addPaletteTask(){const n=$('#palname').value.trim();if(!n)return;PALETTE.push(['⭐',n,5]);render();}
 function chgPalette(k,d){PALETTE[k][2]=Math.max(1,Math.min(120,PALETTE[k][2]+d));render();}
 function setPaletteMin(k,v){PALETTE[k][2]=Math.max(1,Math.min(120,Number(v)||1));render();}
 function addTask(){const n=$('#newname').value.trim()||'タスク';const t=['⭐',n,5];presets[cur].tasks.push(t);render();}
