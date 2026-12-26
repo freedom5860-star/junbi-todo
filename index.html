@@ -32,8 +32,8 @@ button:focus-visible,input:focus-visible{outline:4px solid #1a5fb4;outline-offse
 .chips{display:flex;gap:10px;overflow-x:auto;padding:8px 4px;scrollbar-width:thin;height:76px;align-items:center;scroll-snap-type:x proximity}.chip{scroll-snap-align:start;white-space:nowrap}.chip{flex:0 0 auto;border-radius:999px;padding:12px 22px;font-size:19px;border:2px solid #767676;background:#fff;cursor:pointer;min-height:52px}.chip.sel{border:3px solid #2e7d3b;background:#eef7ee;font-weight:700}
 .cardrow{display:flex;align-items:center;gap:12px;justify-content:center}.bigcard{flex:1;max-width:520px;text-align:center;border:2px solid #767676;border-radius:20px;padding:26px 10px;font-size:32px;background:#fff}.arrow{font-size:34px;border-radius:50%;width:64px;height:64px;border:2px solid #767676;background:#fff;flex:0 0 auto}.dots2{text-align:center;font-size:20px;letter-spacing:6px;margin-top:8px}
 .handle{font-size:28px;color:#888;cursor:grab;padding:6px 12px;touch-action:none;user-select:none}
-.taskrow{display:grid;grid-template-columns:56px 1fr 180px 110px;align-items:center;gap:10px}.taskrow .time{display:flex;align-items:center;justify-content:center;gap:8px}.taskrow .del{justify-self:end}
-@media(max-width:640px){.taskrow{grid-template-columns:44px 1fr 150px 96px}}
+.taskrow{display:grid;grid-template-columns:56px minmax(160px,320px) 180px 1fr;align-items:center;gap:10px}.taskrow .time{display:flex;align-items:center;justify-content:center;gap:8px}.taskrow .del{justify-self:end}
+@media(max-width:640px){.taskrow{grid-template-columns:44px minmax(110px,1fr) 150px auto}}
 </style></head><body>
 <div id="stage"></div><div id="live" aria-live="polite" style="position:absolute;left:-9999px"></div>
 <script>
@@ -77,7 +77,7 @@ function render(){
    <button class="btn" onclick="addPreset()">＋ あたらしく つくる</button>
    <button class="btn" onclick="view='palette';log('せってい→いつものタスクの編集');render()">いつものタスクを へんしゅう</button>
    <button class="btn" onclick="view='list';log('せってい→スタート');render()">もどる</button>
-   <p class="small" style="text-align:center;color:#777">じゅんび 0.1.4</p>
+   <p class="small" style="text-align:center;color:#777">じゅんび 0.1.5</p>
   </div></div>`;
  }
  if(view==='edit'){
@@ -100,9 +100,9 @@ function render(){
  if(view==='palette'){
   st.innerHTML=`<div class="screen"><div class="mid">いつものタスクの へんしゅう</div>
    <p class="small">ここにあるタスクは、どの準備にもタップで入れられます</p><div class="col">`+
-   PALETTE.map((t,k)=>`<div class="box"><span>${t[0]} ${esc(t[1])}</span>
-    <span><button aria-label="${esc(t[1])}の時間を減らす" ${t[2]<=1?'disabled':''} onclick="chgPalette(${k},-1)">−</button> <input type="number" min="1" max="120" value="${t[2]}" style="width:70px" aria-label="${esc(t[1])}の時間（分）" onchange="setPaletteMin(${k},this.value)">ぷん <button aria-label="${esc(t[1])}の時間を増やす" ${t[2]>=120?'disabled':''} onclick="chgPalette(${k},1)">＋</button></span>
-    <button aria-label="${esc(t[1])}をいつものタスクから消す" onclick="delPalette(${k})">✕ けす</button></div>`).join('')+
+   PALETTE.map((t,k)=>`<div class="box taskrow" style="grid-template-columns:minmax(160px,320px) 220px 1fr"><span>${t[0]} ${esc(t[1])}</span>
+    <span class="time"><button aria-label="${esc(t[1])}の時間を減らす" ${t[2]<=1?'disabled':''} onclick="chgPalette(${k},-1)">−</button> <input type="number" min="1" max="120" value="${t[2]}" style="width:70px" aria-label="${esc(t[1])}の時間（分）" onchange="setPaletteMin(${k},this.value)">ぷん <button aria-label="${esc(t[1])}の時間を増やす" ${t[2]>=120?'disabled':''} onclick="chgPalette(${k},1)">＋</button></span>
+    <button class="del" aria-label="${esc(t[1])}をいつものタスクから消す" onclick="delPalette(${k})">✕ けす</button></div>`).join('')+
    `<div class="row"><label>タスク名 <input type="text" id="palname" placeholder="例: はみがき"></label><button class="btn" onclick="addPaletteTask()">＋ ついか</button></div>
    <button class="btn" onclick="view='settings';log('いつものタスクの編集→せってい');render()">もどる</button></div></div>`;
  }
