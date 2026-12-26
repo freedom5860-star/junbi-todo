@@ -1,0 +1,15 @@
+import fs from 'node:fs';
+const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
+let pass=0,fail=0;
+const t=(name,cond)=>{cond?pass++:fail++;console.log((cond?'PASS':'FAIL')+' '+name);};
+t('no mock bar',!html.includes('id="bar"'));
+t('no jump',!html.includes('jump('));
+t('real time',html.includes('const speed=1'));
+t('localStorage',html.includes("localStorage.setItem('junbi-v1'"));
+t('wake lock',html.includes('navigator.wakeLock.request'));
+t('12h clock',html.includes('ごぜん')&&html.includes('ごご'));
+t('no time input',!html.includes('type="time"'));
+t('manifest link',html.includes('manifest.webmanifest'));
+t('sw register',html.includes("serviceWorker.register('sw.js')"));
+console.log(`pass=${pass} fail=${fail}`);
+process.exit(fail?1:0);
