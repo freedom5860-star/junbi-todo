@@ -31,8 +31,9 @@ button:focus-visible,input:focus-visible{outline:4px solid #1a5fb4;outline-offse
 .flash{animation:fl .8s}@media(prefers-reduced-motion:reduce){.flash{animation:none}.pacebar>div{transition:none}}@keyframes fl{0%{background:#c9efcf}100%{background:#fff}}
 .chips{display:flex;gap:10px;overflow-x:auto;padding:8px 4px;scrollbar-width:thin;height:76px;align-items:center;scroll-snap-type:x proximity}.chip{scroll-snap-align:start;white-space:nowrap}.chip{flex:0 0 auto;border-radius:999px;padding:12px 22px;font-size:19px;border:2px solid #767676;background:#fff;cursor:pointer;min-height:52px}.chip.sel{border:3px solid #2e7d3b;background:#eef7ee;font-weight:700}
 .cardrow{display:flex;align-items:center;gap:12px;justify-content:center}.bigcard{flex:1;max-width:520px;text-align:center;border:2px solid #767676;border-radius:20px;padding:26px 10px;font-size:32px;background:#fff}.arrow{font-size:34px;border-radius:50%;width:64px;height:64px;border:2px solid #767676;background:#fff;flex:0 0 auto}.dots2{text-align:center;font-size:20px;letter-spacing:6px;margin-top:8px}
+.handle{font-size:28px;color:#888;cursor:grab;padding:6px 12px;touch-action:none;user-select:none}
 </style></head><body>
-<div id="stage"></div><div id="live" aria-live="polite" style="position:absolute;left:-9999px"></div><div id="log"></div>
+<div id="stage"></div><div id="live" aria-live="polite" style="position:absolute;left:-9999px"></div>
 <script>
 const $=s=>document.querySelector(s);
 const speed=1, pace='A';
@@ -42,7 +43,7 @@ let presets=[
 let PALETTE=[['👕','きがえ',5],['🪥','はみがき',5],['🍚','ごはん',15],['🎒','もちもの',5],['🛁','おふろ',15],['📖','えほん',10],['🚽','トイレ',5],['👟','くつ',3]];
 let paletteEdit=false;let editReturn='settings';let isNew=false;
 let view='list', cur=0, goalMin=40, mode='mabusu', run=null, timer=null, lastLog='';
-function log(m){lastLog=m;$('#log').textContent='遷移: '+m;const l=$('#live');if(l)l.textContent=m;}
+function log(m){lastLog=m;const l=$('#live');if(l)l.textContent=m;}
 function fmtClock(min){const d=new Date();const t=new Date(d.getTime()+min*60000);const h=t.getHours();const ap=h<12?'ごぜん':'ごご';const h12=h%12===0?12:h%12;return ap+h12+':'+String(t.getMinutes()).padStart(2,'0');}
 function fmtClock24(min){const d=new Date();const t=new Date(d.getTime()+min*60000);return String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0');}
 function total(p){return p.tasks.reduce((a,t)=>a+t[2],0);}
@@ -74,6 +75,7 @@ function render(){
    <button class="btn" onclick="addPreset()">＋ あたらしく つくる</button>
    <button class="btn" onclick="view='palette';log('せってい→いつものタスクの編集');render()">いつものタスクを へんしゅう</button>
    <button class="btn" onclick="view='list';log('せってい→スタート');render()">もどる</button>
+   <p class="small" style="text-align:center;color:#777">じゅんび 0.1.1</p>
   </div></div>`;
  }
  if(view==='edit'){
@@ -81,15 +83,14 @@ function render(){
   st.innerHTML=`<div class="screen"><div class="mid">${isNew?'あたらしい じゅんび':esc(p.name)+'の へんしゅう'}</div>
    ${isNew?`<div class="row" style="margin:12px 0"><label class="mid">なまえ <input type="text" value="${esc(p.name)}" onchange="presets[cur].name=this.value;render()"></label></div>`:''}
    <p class="small">タスクを ならべるのが いちばん だいじ</p><div class="col">`+
-   p.tasks.map((t,i)=>`<div class="box"><span>${t[0]} ${esc(t[1])}</span>
+   p.tasks.map((t,i)=>`<div class="box" data-task="${i}"><span class="handle" role="button" tabindex="0" aria-label="${esc(t[1])}をドラッグしてならべかえ" onpointerdown="dragStart(event,${i})">≡</span><span>${t[0]} ${esc(t[1])}</span>
      <button aria-label="${esc(t[1])}を1ぷんへらす" onclick="chTime(${i},-1)">−</button><span>${t[2]}ぷん</span><button aria-label="${esc(t[1])}を1ぷんふやす" onclick="chTime(${i},1)">＋</button>
-     <button aria-label="${esc(t[1])}をうえへ" onclick="move(${i},-1)">↑</button><button aria-label="${esc(t[1])}をうしたへ" onclick="move(${i},1)">↓</button>
      <button aria-label="${esc(t[1])}をけす" onclick="delTask(${i})">✕</button></div>`).join('')+
    `<div class="row"><span>いつものタスク:</span>${PALETTE.map((t,k)=>`<button class="btn" style="font-size:17px" onclick="addPalette(${k})">${t[0]} ${t[1]}</button>`).join('')}</div>
     <div class="row"><label>タスク名 <input type="text" id="newname" placeholder="例: きがえ"></label><button class="btn" onclick="addTask()">＋ ついか</button></div>
     <hr><p class="small">せってい（たまに かえる）</p>
-    <div class="row">${isNew?'':`<label>なまえ <input type="text" value="${esc(p.name)}" onchange="presets[cur].name=this.value;render()"></label>`}
-    <span>あまりじかん:</span>
+    ${isNew?'':`<div class="row"><label>なまえ <input type="text" value="${esc(p.name)}" onchange="presets[cur].name=this.value;render()"></label></div>`}
+    <div class="row"><span>あまりじかん:</span>
     ${[['mae','まえに おく'],['mabusu','まぶす']].map(m=>`<button class="btn ${p.mode===m[0]?'sel':''}" aria-pressed="${p.mode===m[0]}" style="font-size:17px" onclick="presets[cur].mode='${m[0]}';render()">${p.mode===m[0]?'✓ ':''}${m[1]}</button>`).join('')}</div>
     ${isNew?'':`<div class="row"><button class="btn" style="color:#b00020" onclick="delPreset()">この じゅんびを けす</button></div>`}
     <button class="btn" onclick="view=editReturn;log('編集→せってい');render()">もどる</button></div></div>`;
@@ -130,6 +131,10 @@ function setGoalTime(v){if(!v)return;const[h,m]=v.split(':').map(Number);const n
 function goEdit(i){cur=i;isNew=false;editReturn='settings';view='edit';log('せってい→編集');render();}
 function addPreset(){presets.push({name:'あたらしい じゅんび',mode:'mabusu',tasks:[]});cur=presets.length-1;isNew=true;editReturn='settings';view='edit';log('せってい→新しい準備の編集');render();}
 function chTime(i,d){const t=presets[cur].tasks[i];t[2]=Math.max(1,t[2]+d);render();}
+let dragIdx=-1;
+function dragStart(e,i){dragIdx=i;const moveEv=ev=>{const el=document.elementFromPoint(ev.clientX,ev.clientY);const box=el&&el.closest?el.closest('[data-task]'):null;if(box){const j=Number(box.dataset.task);if(j!==dragIdx){const tasks=presets[cur].tasks;const[t]=tasks.splice(dragIdx,1);tasks.splice(j,0,t);dragIdx=j;render();}}};
+const up=()=>{document.removeEventListener('pointermove',moveEv);document.removeEventListener('pointerup',up);dragIdx=-1;};
+document.addEventListener('pointermove',moveEv);document.addEventListener('pointerup',up);}
 function move(i,d){const a=presets[cur].tasks,j=i+d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];render();}
 function delTask(i){presets[cur].tasks.splice(i,1);render();}
 function delPreset(){if(presets.length<=1){alert('さいごの1つは けせません');return;}if(!confirm('この じゅんびを けしますか'))return;presets.splice(cur,1);cur=0;view='settings';log('編集→せってい（削除）');render();}
