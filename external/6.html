@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+
+<html lang="ja"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>あさのじゅんび - タスクを へんしゅう</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@600;700&amp;family=Quicksand:wght@600;700&amp;family=Zen+Maru+Gothic:wght@500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "inverse-primary": "#7fd1f5",
+            "background": "#fbf9f3",
+            "surface": "#fbf9f3",
+            "error": "#ba1a1a",
+            "on-tertiary": "#ffffff",
+            "on-tertiary-fixed": "#251a00",
+            "inverse-surface": "#30312d",
+            "primary": "#006783",
+            "surface-container-lowest": "#ffffff",
+            "on-secondary": "#ffffff",
+            "on-secondary-fixed-variant": "#005138",
+            "on-error": "#ffffff",
+            "secondary-fixed": "#9ff4cb",
+            "surface-container-high": "#eae8e2",
+            "inverse-on-surface": "#f2f1eb",
+            "on-surface-variant": "#3f484d",
+            "surface-dim": "#dbdad4",
+            "on-primary-container": "#004e65",
+            "error-container": "#ffdad6",
+            "on-primary": "#ffffff",
+            "tertiary-fixed": "#ffdf96",
+            "surface-variant": "#e4e2dd",
+            "surface-bright": "#fbf9f3",
+            "secondary-fixed-dim": "#83d7b0",
+            "tertiary-container": "#d6b35b",
+            "secondary-container": "#9ff4cb",
+            "outline-variant": "#bec8ce",
+            "surface-tint": "#006783",
+            "on-surface": "#1b1c19",
+            "surface-container-low": "#f5f3ee",
+            "outline": "#6f787e",
+            "primary-fixed": "#bde9ff",
+            "secondary": "#086c4c",
+            "on-error-container": "#93000a",
+            "on-primary-fixed-variant": "#004d64",
+            "primary-container": "#6ec1e4",
+            "tertiary": "#765b06",
+            "on-tertiary-fixed-variant": "#594400",
+            "surface-container-highest": "#e4e2dd",
+            "surface-container": "#f0eee8",
+            "on-background": "#1b1c19",
+            "primary-fixed-dim": "#7fd1f5",
+            "tertiary-fixed-dim": "#e7c269",
+            "on-secondary-container": "#157251",
+            "on-tertiary-container": "#5b4500",
+            "on-primary-fixed": "#001f2a",
+            "on-secondary-fixed": "#002114"
+          },
+          "borderRadius": {
+            "DEFAULT": "1rem",
+            "lg": "2rem",
+            "xl": "3rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "gutter": "1.5rem",
+            "space-xs": "0.5rem",
+            "space-md": "1.25rem",
+            "space-xl": "3rem",
+            "space-sm": "0.75rem",
+            "margin": "2rem",
+            "space-lg": "2rem"
+          },
+          "fontFamily": {
+            "headline-lg": ["Quicksand", "Zen Maru Gothic"],
+            "headline-lg-mobile": ["Quicksand", "Zen Maru Gothic"],
+            "headline-md": ["Quicksand", "Zen Maru Gothic"],
+            "label-md": ["Nunito Sans", "Zen Maru Gothic"],
+            "body-md": ["Nunito Sans", "Zen Maru Gothic"],
+            "title-md": ["Nunito Sans", "Zen Maru Gothic"],
+            "headline-sm": ["Quicksand", "Zen Maru Gothic"],
+            "body-lg": ["Nunito Sans", "Zen Maru Gothic"],
+            "label-lg": ["Nunito Sans", "Zen Maru Gothic"],
+            "title-lg": ["Nunito Sans", "Zen Maru Gothic"],
+            "label-sm": ["Nunito Sans", "Zen Maru Gothic"]
+          },
+          "fontSize": {
+            "headline-lg": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+            "headline-lg-mobile": ["30px", { "lineHeight": "38px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+            "headline-md": ["32px", { "lineHeight": "40px", "fontWeight": "700" }],
+            "label-md": ["14px", { "lineHeight": "18px", "letterSpacing": "0.02em", "fontWeight": "700" }],
+            "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "title-md": ["18px", { "lineHeight": "26px", "fontWeight": "700" }],
+            "headline-sm": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+            "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "label-lg": ["16px", { "lineHeight": "20px", "letterSpacing": "0.02em", "fontWeight": "700" }],
+            "title-lg": ["22px", { "lineHeight": "30px", "fontWeight": "700" }],
+            "label-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0.03em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+    }
+    .ambient-card-shadow {
+      box-shadow: 0 8px 24px rgba(58, 74, 88, 0.06);
+    }
+    .ambient-row-shadow {
+      box-shadow: 0 4px 14px rgba(58, 74, 88, 0.04);
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface min-h-screen flex flex-col relative overflow-x-hidden selection:bg-primary-fixed selection:text-on-primary-fixed">
+<!-- Subtle warm pastel ambient glows -->
+<div class="pointer-events-none fixed inset-0 overflow-hidden -z-10">
+<div class="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-primary-fixed/40 blur-3xl"></div>
+<div class="absolute top-1/3 -right-24 w-96 h-96 rounded-full bg-tertiary-fixed/40 blur-3xl"></div>
+<div class="absolute -bottom-24 left-1/3 w-96 h-96 rounded-full bg-secondary-fixed/35 blur-3xl"></div>
+</div>
+<!-- TopNavBar -->
+<header class="w-full sticky top-0 z-30 bg-surface-container-low dark:bg-surface-container shadow-sm dark:shadow-none">
+<div class="flex justify-between items-center w-full px-8 py-4 max-w-7xl mx-auto">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-tertiary-fixed flex items-center justify-center text-on-tertiary-fixed shadow-sm">
+<span class="material-symbols-outlined text-2xl" style="font-variation-settings: 'FILL' 1;">wb_sunny</span>
+</div>
+<span class="text-headline-sm font-headline-sm text-primary dark:text-inverse-primary font-bold tracking-tight">あさのじゅんび</span>
+</div>
+<div class="flex items-center gap-3">
+<button aria-label="おんりょう" class="w-12 h-12 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface active:scale-95 transition-all duration-200" type="button">
+<span class="material-symbols-outlined text-2xl">volume_up</span>
+</button>
+<button aria-label="せってい" class="w-12 h-12 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface active:scale-95 transition-all duration-200" type="button">
+<span class="material-symbols-outlined text-2xl">settings</span>
+</button>
+<div class="w-12 h-12 rounded-full overflow-hidden bg-primary-fixed p-0.5 shadow-sm">
+<img alt="えがおのこどもアイコン" class="w-full h-full object-cover rounded-full" data-alt="A cheerful, warm, minimalist flat-style illustration of a smiling Japanese elementary school child avatar with rosy cheeks, soft pastel sky blue background, gentle morning light, rounded friendly shapes, and a calm, encouraging children's app aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB_niQwV-o9vyFk1l4BAXD1BNMGDpcGCCNJ7rjL9NYGbkLdQuwHBrJ21YX35LV8YHWynjedwWrGNuGQL2B3vRqGnkAx6JwEtDZKKPs87DmNSzHbEyI7z1VScKd5R-qs1yHlOaFn4nEGPEA42kA4HMWZoeNjui8MvftqCD_0eWIs7IRJbC3DhOwd6-9bZzFjJYCs0X1JeXDU2KBqAyrLGs1mHU81fpcvtlYS6YEMxjjn5qBhEoG06qs0d2vG7Ab9ps8"/>
+</div>
+</div>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 w-full max-w-4xl mx-auto px-margin py-space-lg flex flex-col justify-center">
+<!-- Central White Rounded Card -->
+<section class="bg-surface-container-lowest rounded-lg ambient-card-shadow p-space-lg md:p-space-xl flex flex-col gap-space-lg">
+<!-- Card Header -->
+<div class="flex flex-col items-start gap-space-sm">
+<span class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-md text-label-md">
+          ☆ へんしゅう
+        </span>
+<h1 class="font-headline-md text-headline-md text-on-surface">
+          いつものタスクを へんしゅう
+        </h1>
+</div>
+<!-- Vertical Task List -->
+<div class="flex flex-col gap-space-md" id="task-list">
+<!-- Task Row 1: きがえ -->
+<div class="task-row flex flex-wrap sm:flex-nowrap items-center justify-between gap-space-md p-space-md rounded-lg bg-surface-container-low/70 hover:bg-surface-container-low transition-colors duration-200 ambient-row-shadow">
+<div class="flex items-center gap-space-md">
+<div class="w-14 h-14 rounded-full bg-primary-fixed text-on-primary-fixed-variant flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-3xl">checkroom</span>
+</div>
+<span class="font-title-lg text-title-lg text-on-surface">きがえ</span>
+</div>
+<div class="flex items-center gap-space-sm ml-auto">
+<!-- Time Adjustment Controls -->
+<div class="flex items-center gap-2 bg-surface-container-lowest px-2 py-1.5 rounded-full shadow-sm">
+<button aria-label="じかんをへらす" class="w-10 h-10 rounded-full bg-surface-container text-on-surface-variant hover:bg-primary-fixed hover:text-on-primary-fixed-variant flex items-center justify-center active:scale-95 transition-all duration-150" onclick="adjustTime(this, -1)" type="button">
+<span class="material-symbols-outlined text-xl">remove</span>
+</button>
+<span class="duration-badge min-w-[3.5rem] text-center font-label-lg text-label-lg text-primary" data-minutes="5">5ぷん</span>
+<button aria-label="じかんをふやす" class="w-10 h-10 rounded-full bg-surface-container text-on-surface-variant hover:bg-primary-fixed hover:text-on-primary-fixed-variant flex items-center justify-center active:scale-95 transition-all duration-150" onclick="adjustTime(this, 1)" type="button">
+<span class="material-symbols-outlined text-xl">add</span>
+</button>
+</div>
+<!-- Delete Button -->
+<button aria-label="さくじょ" class="w-12 h-12 rounded-full text-on-surface-variant hover:bg-error-container hover:text-on-error-container flex items-center justify-center active:scale-95 transition-all duration-150" onclick="removeTask(this)" type="button">
+<span class="material-symbols-outlined text-2xl">delete</span>
+</button>
+</div>
+</div>
+<!-- Task Row 2: はみがき -->
+<div class="task-row flex flex-wrap sm:flex-nowrap items-center justify-between gap-space-md p-space-md rounded-lg bg-surface-container-low/70 hover:bg-surface-container-low transition-colors duration-200 ambient-row-shadow">
+<div class="flex items-center gap-space-md">
+<div class="w-14 h-14 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-3xl">cleaning_services</span>
+</div>
+<span class="font-title-lg text-title-lg text-on-surface">はみがき</span>
+</div>
+<div class="flex items-center gap-space-sm ml-auto">
+<!-- Time Adjustment Controls -->
+<div class="flex items-center gap-2 bg-surface-container-lowest px-2 py-1.5 rounded-full shadow-sm">
+<button aria-label="じかんをへらす" class="w-10 h-10 rounded-full bg-surface-container text-on-surface-variant hover:bg-secondary-container hover:text-on-secondary-container flex items-center justify-center active:scale-95 transition-all duration-150" onclick="adjustTime(this, -1)" type="button">
+<span class="material-symbols-outlined text-xl">remove</span>
+</button>
+<span class="duration-badge min-w-[3.5rem] text-center font-label-lg text-label-lg text-secondary" data-minutes="5">5ぷん</span>
+<button aria-label="じかんをふやす" class="w-10 h-10 rounded-full bg-surface-container text-on-surface-variant hover:bg-secondary-container hover:text-on-secondary-container flex items-center justify-center active:scale-95 transition-all duration-150" onclick="adjustTime(this, 1)" type="button">
+<span class="material-symbols-outlined text-xl">add</span>
+</button>
+</div>
+<!-- Delete Button -->
+<button aria-label="さくじょ" class="w-12 h-12 rounded-full text-on-surface-variant hover:bg-error-container hover:text-on-error-container flex items-center justify-center active:scale-95 transition-all duration-150" onclick="removeTask(this)" type="button">
+<span class="material-symbols-outlined text-2xl">delete</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Add Task Button -->
+<button class="w-full min-h-[56px] rounded-full border-2 border-dashed border-outline-variant bg-surface-container-low/50 hover:bg-primary-fixed/30 hover:border-primary text-primary font-label-lg text-label-lg flex items-center justify-center gap-2 active:scale-[0.99] transition-all duration-200" onclick="addSampleTask()" type="button">
+        + タスクを ついか
+      </button>
+</section>
+<!-- Bottom Action Buttons -->
+<div class="flex items-center justify-between gap-space-md mt-space-lg px-2">
+<button class="min-h-[52px] px-8 py-3 rounded-full bg-surface-container-lowest text-on-surface-variant font-label-lg text-label-lg ambient-row-shadow hover:bg-surface-container active:scale-95 transition-all duration-200" type="button">
+        ← もどる
+      </button>
+<button class="min-h-[52px] px-10 py-3 rounded-full bg-primary text-on-primary font-label-lg text-label-lg shadow-md hover:bg-on-primary-container active:scale-95 transition-all duration-200" type="button">
+        ほぞんする
+      </button>
+</div>
+</main>
+<script>
+    function adjustTime(button, delta) {
+      const container = button.parentElement;
+      const badge = container.querySelector('.duration-badge');
+      let minutes = parseInt(badge.getAttribute('data-minutes'), 10);
+      minutes = Math.max(1, Math.min(60, minutes + delta));
+      badge.setAttribute('data-minutes', minutes);
+      badge.textContent = minutes + 'ぷん';
+    }
+
+    function removeTask(button) {
+      const row = button.closest('.task-row');
+      row.style.opacity = '0';
+      row.style.transform = 'scale(0.96)';
+      row.style.transition = 'opacity 200ms ease, transform 200ms ease';
+      setTimeout(() => {
+        row.remove();
+      }, 200);
+    }
+
+    const sampleTasks = [
+      { title: 'あさごはん', icon: 'bakery_dining', minutes: 15, bg: 'bg-tertiary-fixed', text: 'text-on-tertiary-fixed-variant', badgeText: 'text-tertiary' },
+      { title: 'かおを あらう', icon: 'water_drop', minutes: 3, bg: 'bg-primary-fixed', text: 'text-on-primary-fixed-variant', badgeText: 'text-primary' },
+      { title: 'ランドセルの じゅんび', icon: 'backpack', minutes: 5, bg: 'bg-secondary-container', text: 'text-on-secondary-container', badgeText: 'text-secondary' }
+    ];
+    let sampleIndex = 0;
+
+    function addSampleTask() {
+      const list = document.getElementById('task-list');
+      const task = sampleTasks[sampleIndex % sampleTasks.length];
+      sampleIndex++;
+
+      const row = document.createElement('div');
+      row.className = 'task-row flex flex-wrap sm:flex-nowrap items-center justify-between gap-space-md p-space-md rounded-lg bg-surface-container-low/70 hover:bg-surface-container-low transition-colors duration-200 ambient-row-shadow';
+      row.innerHTML = `
+        <div class="flex items-center gap-space-md">
+          <div class="w-14 h-14 rounded-full ${task.bg} ${task.text} flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-3xl">${task.icon}</span>
+          </div>
+          <span class="font-title-lg text-title-lg text-on-surface">${task.title}</span>
+        </div>
+        <div class="flex items-center gap-space-sm ml-auto">
+          <div class="flex items-center gap-2 bg-surface-container-lowest px-2 py-1.5 rounded-full shadow-sm">
+            <button type="button" onclick="adjustTime(this, -1)" aria-label="じかんをへらす" class="w-10 h-10 rounded-full bg-surface-container text-on-surface-variant hover:bg-primary-fixed hover:text-on-primary-fixed-variant flex items-center justify-center active:scale-95 transition-all duration-150">
+              <span class="material-symbols-outlined text-xl">remove</span>
+            </button>
+            <span class="duration-badge min-w-[3.5rem] text-center font-label-lg text-label-lg ${task.badgeText}" data-minutes="${task.minutes}">${task.minutes}ぷん</span>
+            <button type="button" onclick="adjustTime(this, 1)" aria-label="じかんをふやす" class="w-10 h-10 rounded-full bg-surface-container text-on-surface-variant hover:bg-primary-fixed hover:text-on-primary-fixed-variant flex items-center justify-center active:scale-95 transition-all duration-150">
+              <span class="material-symbols-outlined text-xl">add</span>
+            </button>
+          </div>
+          <button type="button" onclick="removeTask(this)" aria-label="さくじょ" class="w-12 h-12 rounded-full text-on-surface-variant hover:bg-error-container hover:text-on-error-container flex items-center justify-center active:scale-95 transition-all duration-150">
+            <span class="material-symbols-outlined text-2xl">delete</span>
+          </button>
+        </div>
+      `;
+      list.appendChild(row);
+    }
+  </script>
+</body></html>

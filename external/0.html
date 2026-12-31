@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+
+<html lang="ja"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>あさのじゅんび</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@600;700;800&amp;family=Quicksand:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-container": "#f0eee8",
+            "on-secondary-fixed-variant": "#005138",
+            "surface-container-highest": "#e4e2dd",
+            "inverse-on-surface": "#f2f1eb",
+            "surface-bright": "#fbf9f3",
+            "secondary-container": "#9ff4cb",
+            "secondary-fixed-dim": "#83d7b0",
+            "surface-container-high": "#eae8e2",
+            "surface-container-lowest": "#ffffff",
+            "on-secondary": "#ffffff",
+            "on-tertiary": "#ffffff",
+            "on-primary-container": "#004e65",
+            "surface": "#fbf9f3",
+            "secondary-fixed": "#9ff4cb",
+            "surface-dim": "#dbdad4",
+            "on-primary-fixed": "#001f2a",
+            "on-error-container": "#93000a",
+            "on-tertiary-fixed-variant": "#594400",
+            "on-surface-variant": "#3f484d",
+            "surface-tint": "#006783",
+            "error": "#ba1a1a",
+            "tertiary-container": "#d6b35b",
+            "surface-container-low": "#f5f3ee",
+            "on-surface": "#1b1c19",
+            "primary-fixed": "#bde9ff",
+            "on-secondary-container": "#157251",
+            "background": "#fbf9f3",
+            "tertiary-fixed-dim": "#e7c269",
+            "outline-variant": "#bec8ce",
+            "on-tertiary-fixed": "#251a00",
+            "error-container": "#ffdad6",
+            "outline": "#6f787e",
+            "on-error": "#ffffff",
+            "on-primary": "#ffffff",
+            "surface-variant": "#e4e2dd",
+            "secondary": "#086c4c",
+            "inverse-surface": "#30312d",
+            "tertiary-fixed": "#ffdf96",
+            "inverse-primary": "#7fd1f5",
+            "primary-fixed-dim": "#7fd1f5",
+            "primary": "#006783",
+            "on-background": "#1b1c19",
+            "on-tertiary-container": "#5b4500",
+            "on-primary-fixed-variant": "#004d64",
+            "on-secondary-fixed": "#002114",
+            "tertiary": "#765b06",
+            "primary-container": "#6ec1e4"
+          },
+          "borderRadius": {
+            "DEFAULT": "1rem",
+            "lg": "2rem",
+            "xl": "3rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "margin": "2rem",
+            "space-lg": "2rem",
+            "space-xs": "0.5rem",
+            "space-sm": "0.75rem",
+            "space-xl": "3rem",
+            "space-md": "1.25rem",
+            "gutter": "1.5rem"
+          },
+          "fontFamily": {
+            "headline-sm": ["Quicksand"],
+            "headline-lg-mobile": ["Quicksand"],
+            "title-lg": ["Nunito Sans"],
+            "label-sm": ["Nunito Sans"],
+            "label-lg": ["Nunito Sans"],
+            "body-lg": ["Nunito Sans"],
+            "headline-md": ["Quicksand"],
+            "body-md": ["Nunito Sans"],
+            "title-md": ["Nunito Sans"],
+            "label-md": ["Nunito Sans"],
+            "headline-lg": ["Quicksand"]
+          },
+          "fontSize": {
+            "headline-sm": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+            "headline-lg-mobile": ["30px", { "lineHeight": "38px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+            "title-lg": ["22px", { "lineHeight": "30px", "fontWeight": "700" }],
+            "label-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0.03em", "fontWeight": "600" }],
+            "label-lg": ["16px", { "lineHeight": "20px", "letterSpacing": "0.02em", "fontWeight": "700" }],
+            "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "headline-md": ["32px", { "lineHeight": "40px", "fontWeight": "700" }],
+            "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "title-md": ["18px", { "lineHeight": "26px", "fontWeight": "700" }],
+            "label-md": ["14px", { "lineHeight": "18px", "letterSpacing": "0.02em", "fontWeight": "700" }],
+            "headline-lg": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.01em", "fontWeight": "700" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .ambient-card {
+      box-shadow: 0 8px 24px rgba(58, 74, 88, 0.06);
+    }
+    .ambient-button {
+      box-shadow: 0 6px 18px rgba(58, 74, 88, 0.08);
+    }
+    .ambient-button:active {
+      box-shadow: 0 2px 8px rgba(58, 74, 88, 0.05);
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface min-h-screen flex flex-col justify-between select-none">
+<!-- TopNavBar -->
+<header class="w-full bg-surface-container-low dark:bg-surface-container shadow-sm dark:shadow-none">
+<div class="flex justify-between items-center w-full px-8 py-4 max-w-7xl mx-auto">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary text-3xl" style="font-variation-settings: 'FILL' 1;">wb_sunny</span>
+<h1 class="text-headline-sm font-headline-sm font-bold tracking-tight text-primary dark:text-inverse-primary">あさのじゅんび</h1>
+</div>
+<div class="flex items-center gap-space-sm">
+<button aria-label="おと" class="w-12 h-12 rounded-full flex items-center justify-center text-on-surface-variant dark:text-surface-variant hover:bg-surface-container dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-inverse-on-surface active:scale-95 transition-transform duration-200" id="sound-btn" type="button">
+<span class="material-symbols-outlined text-2xl" id="sound-icon">volume_up</span>
+</button>
+<button aria-label="せってい" class="w-12 h-12 rounded-full flex items-center justify-center text-on-surface-variant dark:text-surface-variant hover:bg-surface-container dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-inverse-on-surface active:scale-95 transition-transform duration-200" type="button">
+<span class="material-symbols-outlined text-2xl">settings</span>
+</button>
+<div class="ml-space-xs w-11 h-11 rounded-full overflow-hidden bg-primary-fixed flex items-center justify-center">
+<img alt="えがおのこどもアイコン" class="w-full h-full object-cover" data-alt="A cheerful, warm, minimalist flat-style illustration of a smiling elementary school child's face in soft pastel sky blue, warm cream, and sunny yellow tones, gentle morning light, clean rounded shapes." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAwMRkYgLUjFp2PNm42zcvTvmA3-Za4TSy2GpQmpmgBFmBJFh6_eo64ao8iYAeraQBjMyzoJVJ38oSM_Q9x_cRLguZXsEATjsyemW345H7F-yo2WlCa71sz401wRE9xv8URkJB7Zso1265BiMAp6p_M34FNa6KEiUT95PBlX9KmQRf-aQwSI47nCuRrbj9DkfwltbL9QQynaxrYLqWEkcnYkOJXPHePlY9QPS8j-bnFAVqXgu-2yPPSbnzXPTtXdXI"/>
+</div>
+</div>
+</div>
+</header>
+<!-- Main Tablet Landscape Canvas -->
+<main class="flex-1 w-full max-w-6xl mx-auto px-margin py-space-lg flex flex-col justify-center items-center">
+<div class="w-full max-w-4xl bg-surface-container-lowest rounded-xl p-space-xl ambient-card flex flex-col items-center text-center transition-colors duration-300" id="main-card">
+<!-- Subtle Progress Chip -->
+<div class="inline-flex items-center gap-space-xs bg-tertiary-fixed text-on-tertiary-fixed px-space-md py-space-xs rounded-full mb-space-lg">
+<span class="material-symbols-outlined text-lg" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-label-md text-label-md">いまの やること</span>
+</div>
+<!-- Current Task Name & Icon -->
+<div class="flex items-center justify-center gap-space-md mb-space-md">
+<div class="w-20 h-20 rounded-full bg-primary-fixed flex items-center justify-center text-on-primary-fixed-variant">
+<span class="material-symbols-outlined text-5xl" style="font-variation-settings: 'FILL' 1;">checkroom</span>
+</div>
+<h2 class="font-headline-lg text-headline-lg text-on-surface">きがえ</h2>
+</div>
+<!-- Hero Time Remaining -->
+<div class="my-space-lg py-space-md px-space-xl rounded-lg bg-surface-container-low w-full max-w-xl">
+<p class="font-headline-lg text-headline-lg text-primary tracking-wide" id="timer-display" style="font-size: 64px; line-height: 76px;">あと 8ぷん</p>
+<p class="font-body-lg text-body-lg text-on-surface-variant mt-space-xs" id="calm-message">ゆっくりで だいじょうぶだよ</p>
+</div>
+<!-- Primary Action Button -->
+<button class="mt-space-sm min-h-[64px] px-16 py-space-md rounded-full bg-secondary-container text-on-secondary-container hover:bg-secondary-fixed-dim active:scale-95 transition-all duration-200 ambient-button flex items-center justify-center gap-space-sm" id="done-btn" type="button">
+<span class="material-symbols-outlined text-3xl" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span class="font-headline-sm text-headline-sm font-bold">できた</span>
+</button>
+</div>
+</main>
+<!-- Secondary Actions Footer -->
+<footer class="w-full max-w-6xl mx-auto px-margin pb-space-lg flex justify-between items-center">
+<button class="min-h-[48px] px-space-lg py-space-sm rounded-full bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container active:scale-95 transition-all duration-200 ambient-card flex items-center gap-space-xs" id="back-btn" type="button">
+<span class="material-symbols-outlined text-xl">arrow_back</span>
+<span class="font-label-lg text-label-lg">ひとつ もどる</span>
+</button>
+<button class="min-h-[48px] px-space-lg py-space-sm rounded-full bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container active:scale-95 transition-all duration-200 ambient-card flex items-center gap-space-xs" id="finish-btn" type="button">
+<span class="material-symbols-outlined text-xl">stop_circle</span>
+<span class="font-label-lg text-label-lg">おわる</span>
+</button>
+</footer>
+<script>
+    const doneBtn = document.getElementById('done-btn');
+    const mainCard = document.getElementById('main-card');
+    const calmMessage = document.getElementById('calm-message');
+    const soundBtn = document.getElementById('sound-btn');
+    const soundIcon = document.getElementById('sound-icon');
+
+    let isDone = false;
+    doneBtn.addEventListener('click', () => {
+      isDone = !isDone;
+      if (isDone) {
+        mainCard.classList.remove('bg-surface-container-lowest');
+        mainCard.classList.add('bg-secondary-container');
+        calmMessage.textContent = 'よく できたね！';
+      } else {
+        mainCard.classList.remove('bg-secondary-container');
+        mainCard.classList.add('bg-surface-container-lowest');
+        calmMessage.textContent = 'ゆっくりで だいじょうぶだよ';
+      }
+    });
+
+    let soundOn = true;
+    soundBtn.addEventListener('click', () => {
+      soundOn = !soundOn;
+      soundIcon.textContent = soundOn ? 'volume_up' : 'volume_off';
+    });
+  </script>
+</body></html>

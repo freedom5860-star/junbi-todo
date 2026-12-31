@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+
+<html lang="ja"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>あさのじゅんび</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@600;700;800&amp;family=Quicksand:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-secondary-fixed": "#002114",
+            "secondary-fixed-dim": "#83d7b0",
+            "outline": "#6f787e",
+            "secondary-fixed": "#9ff4cb",
+            "on-tertiary-container": "#5b4500",
+            "surface-bright": "#fbf9f3",
+            "on-tertiary": "#ffffff",
+            "tertiary-fixed": "#ffdf96",
+            "inverse-surface": "#30312d",
+            "surface-dim": "#dbdad4",
+            "background": "#fbf9f3",
+            "on-secondary": "#ffffff",
+            "on-error": "#ffffff",
+            "on-primary": "#ffffff",
+            "on-primary-container": "#004e65",
+            "on-surface": "#1b1c19",
+            "on-surface-variant": "#3f484d",
+            "on-secondary-container": "#157251",
+            "surface-container": "#f0eee8",
+            "primary-fixed": "#bde9ff",
+            "inverse-on-surface": "#f2f1eb",
+            "tertiary": "#765b06",
+            "secondary-container": "#9ff4cb",
+            "surface-variant": "#e4e2dd",
+            "on-primary-fixed": "#001f2a",
+            "primary-fixed-dim": "#7fd1f5",
+            "surface-container-lowest": "#ffffff",
+            "inverse-primary": "#7fd1f5",
+            "surface": "#fbf9f3",
+            "outline-variant": "#bec8ce",
+            "surface-container-low": "#f5f3ee",
+            "secondary": "#086c4c",
+            "surface-container-high": "#eae8e2",
+            "primary-container": "#6ec1e4",
+            "on-tertiary-fixed-variant": "#594400",
+            "on-error-container": "#93000a",
+            "on-tertiary-fixed": "#251a00",
+            "on-background": "#1b1c19",
+            "on-primary-fixed-variant": "#004d64",
+            "error-container": "#ffdad6",
+            "surface-tint": "#006783",
+            "error": "#ba1a1a",
+            "on-secondary-fixed-variant": "#005138",
+            "surface-container-highest": "#e4e2dd",
+            "tertiary-fixed-dim": "#e7c269",
+            "primary": "#006783",
+            "tertiary-container": "#d6b35b"
+          },
+          "borderRadius": {
+            "DEFAULT": "1rem",
+            "lg": "2rem",
+            "xl": "3rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-lg": "2rem",
+            "space-xl": "3rem",
+            "space-md": "1.25rem",
+            "gutter": "1.5rem",
+            "margin": "2rem",
+            "space-xs": "0.5rem",
+            "space-sm": "0.75rem"
+          },
+          "fontFamily": {
+            "label-sm": ["Nunito Sans"],
+            "body-lg": ["Nunito Sans"],
+            "headline-lg-mobile": ["Quicksand"],
+            "headline-lg": ["Quicksand"],
+            "title-md": ["Nunito Sans"],
+            "headline-md": ["Quicksand"],
+            "headline-sm": ["Quicksand"],
+            "label-lg": ["Nunito Sans"],
+            "label-md": ["Nunito Sans"],
+            "title-lg": ["Nunito Sans"],
+            "body-md": ["Nunito Sans"]
+          },
+          "fontSize": {
+            "label-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0.03em", "fontWeight": "600" }],
+            "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "headline-lg-mobile": ["30px", { "lineHeight": "38px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+            "headline-lg": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+            "title-md": ["18px", { "lineHeight": "26px", "fontWeight": "700" }],
+            "headline-md": ["32px", { "lineHeight": "40px", "fontWeight": "700" }],
+            "headline-sm": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+            "label-lg": ["16px", { "lineHeight": "20px", "letterSpacing": "0.02em", "fontWeight": "700" }],
+            "label-md": ["14px", { "lineHeight": "18px", "letterSpacing": "0.02em", "fontWeight": "700" }],
+            "title-lg": ["22px", { "lineHeight": "30px", "fontWeight": "700" }],
+            "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .ambient-card-shadow {
+      box-shadow: 0 12px 36px rgba(58, 74, 88, 0.07);
+    }
+    .ambient-btn-shadow {
+      box-shadow: 0 8px 20px rgba(0, 103, 131, 0.18);
+    }
+    .ambient-btn-shadow:active {
+      box-shadow: 0 2px 8px rgba(0, 103, 131, 0.14);
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background min-h-screen flex flex-col selection:bg-primary-fixed selection:text-on-primary-fixed overflow-x-hidden">
+<!-- TopNavBar -->
+<header class="w-full bg-surface-container-low dark:bg-surface-container shadow-sm dark:shadow-none sticky top-0 z-30">
+<div class="flex justify-between items-center w-full px-8 py-4 max-w-7xl mx-auto">
+<!-- Brand Logo & Sun Icon -->
+<div class="flex items-center gap-3">
+<div class="w-11 h-11 rounded-full bg-tertiary-fixed flex items-center justify-center text-on-tertiary-fixed shadow-sm">
+<span class="material-symbols-outlined text-2xl" data-icon="wb_sunny" style="font-variation-settings: 'FILL' 1;">wb_sunny</span>
+</div>
+<h1 class="text-headline-sm font-headline-sm font-bold tracking-tight text-primary dark:text-inverse-primary">
+          あさのじゅんび
+        </h1>
+</div>
+<!-- Trailing Icon Actions & Child Avatar -->
+<div class="flex items-center gap-3">
+<button aria-label="おと" class="w-12 h-12 rounded-full flex items-center justify-center text-on-surface-variant dark:text-surface-variant hover:bg-surface-container dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-inverse-on-surface active:scale-95 transition-all duration-200" id="soundToggleBtn" type="button">
+<span class="material-symbols-outlined text-2xl" data-icon="volume_up">volume_up</span>
+</button>
+<button aria-label="せってい" class="w-12 h-12 rounded-full flex items-center justify-center text-on-surface-variant dark:text-surface-variant hover:bg-surface-container dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-inverse-on-surface active:scale-95 transition-all duration-200" type="button">
+<span class="material-symbols-outlined text-2xl" data-icon="settings">settings</span>
+</button>
+<div class="pl-2">
+<img alt="えがおのこどもアイコン" class="w-12 h-12 rounded-full object-cover ring-4 ring-surface-container-lowest shadow-sm" data-alt="A cheerful, warm, flat-style illustration of a smiling elementary school child with rosy cheeks, set against a soft pastel sky blue circular background. The lighting is bright and gentle, matching a calm morning routine app aesthetic with soft cream and sunny yellow accents." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAqt9pv4J1OcteRaTEse3Ab0kqo_XslPCkjPKP3CzuLpZXu4g9-HINVRZs2B0nS6wOl4MGjxpnUtOP2sR6wXfPnuEpTv5kt7Thqp1YsedC94ZrsaxET_GV-2ESd8YmQaUxFXbLtiV4lRZl1J3MVR6l8pvMht5kyjjvbnCZFdpw6SO25I_N9iiccMx_rrnhSOzkhWYZqQDF9pOBEMgm6PaSF17hAH6u6_kuoJ4v8mWC7Ou2OqbHqNVgo5pnwr8YNFZk"/>
+</div>
+</div>
+</div>
+</header>
+<!-- Main Tablet Landscape Canvas -->
+<main class="flex-1 flex items-center justify-center px-margin py-space-lg relative">
+<!-- Subtle Morning Decorative Shapes -->
+<div class="pointer-events-none fixed inset-0 overflow-hidden z-0">
+<div class="absolute -top-16 -left-16 w-72 h-72 rounded-full bg-tertiary-fixed/30 blur-2xl"></div>
+<div class="absolute -bottom-20 -right-12 w-80 h-80 rounded-full bg-primary-fixed/40 blur-2xl"></div>
+<div class="absolute top-1/3 right-12 w-40 h-40 rounded-full bg-secondary-fixed/30 blur-xl"></div>
+</div>
+<!-- Center Cheerful Rounded White Card -->
+<section class="relative z-10 w-full max-w-2xl bg-surface-container-lowest rounded-xl ambient-card-shadow px-space-xl py-space-xl flex flex-col items-center text-center gap-space-lg">
+<!-- Friendly Small Badge / Label -->
+<div class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-tertiary-fixed text-on-tertiary-fixed">
+<span class="material-symbols-outlined text-xl" data-icon="star" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-label-lg text-label-lg">きょうの もくひょう</span>
+</div>
+<!-- Huge, Bold, Easy-to-Read Goal Time Display -->
+<div class="flex flex-col items-center gap-space-xs">
+<p class="font-headline-lg text-headline-lg sm:text-[64px] sm:leading-[72px] font-bold text-on-surface tracking-tight">
+          ごぜん 7:40
+        </p>
+<p class="font-body-lg text-body-lg text-on-surface-variant">
+          じかんまでに じゅんびしよう！
+        </p>
+</div>
+<!-- Large, Inviting, Pill-Shaped Primary Action Button -->
+<div class="pt-space-xs w-full flex justify-center">
+<button class="inline-flex items-center justify-center gap-3 min-h-[64px] px-12 py-4 rounded-full bg-primary text-on-primary ambient-btn-shadow hover:bg-on-primary-fixed-variant active:scale-95 transition-all duration-200 cursor-pointer" id="startBtn" type="button">
+<span class="material-symbols-outlined text-3xl" data-icon="play_arrow" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+<span class="font-title-lg text-title-lg">はじめる</span>
+</button>
+</div>
+</section>
+</main>
+<script>
+    const soundBtn = document.getElementById('soundToggleBtn');
+    const soundIcon = soundBtn.querySelector('.material-symbols-outlined');
+    let soundOn = true;
+
+    soundBtn.addEventListener('click', () => {
+      soundOn = !soundOn;
+      soundIcon.textContent = soundOn ? 'volume_up' : 'volume_off';
+    });
+
+    const startBtn = document.getElementById('startBtn');
+    startBtn.addEventListener('click', () => {
+      startBtn.classList.add('scale-95');
+      setTimeout(() => startBtn.classList.remove('scale-95'), 180);
+    });
+  </script>
+</body></html>
