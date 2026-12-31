@@ -1,0 +1,228 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>じゅんび</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+*{box-sizing:border-box}body{font-family:sans-serif;margin:0;background:#ddd;color:#222}
+#bar{background:#333;color:#fff;padding:8px 14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:14px}
+#bar button{font-size:14px;padding:10px 14px;min-height:44px;border-radius:8px;border:1px solid #999;background:#fff;cursor:pointer}
+#bar button.on{background:#ffd97a}
+#stage{max-width:1100px;margin:14px auto;padding:0 12px}
+.screen{background:#fff;border:3px solid #555;border-radius:18px;aspect-ratio:16/10;padding:20px;position:relative;overflow:auto}
+@media(max-width:700px){.screen{aspect-ratio:auto;min-height:560px}}
+.row{display:flex;gap:14px;flex-wrap:wrap}.col{display:flex;flex-direction:column;gap:12px}
+.btn{border:3px solid #333;border-radius:14px;padding:14px 20px;background:#fff;font-size:20px;text-align:center;cursor:pointer;min-height:56px}
+.btn:active{background:#e8f3ea}.btn.sel{background:#dff3e2}.btn:disabled{opacity:.3;cursor:default}
+.big{font-size:54px;font-weight:700}.mid{font-size:27px}.small{font-size:15px;color:#555}
+.card{border:2px solid #777;border-radius:14px;padding:14px;flex:1;min-width:220px}
+.box{border:2px dashed #888;border-radius:12px;padding:12px;background:#fafafa;font-size:20px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.box button{font-size:18px;padding:10px 16px;min-width:52px;border-radius:10px;border:2px solid #333;background:#fff;cursor:pointer;min-height:48px}
+.pacebar{height:84px;border:3px solid #333;border-radius:27px;overflow:hidden;background:#ddd}
+.pacebar>div{height:100%;transition:width .3s linear}
+.band{border-radius:20px;padding:28px;text-align:center;font-size:64px;font-weight:800;color:#fff;text-shadow:0 1px 3px #0008}
+.ring{width:300px;height:300px;border-radius:50%;margin:12px auto;display:flex;align-items:center;justify-content:center}
+.ring>div{font-size:44px;font-weight:800;width:132px;height:132px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:700;text-align:center}
+.dots{font-size:26px;letter-spacing:8px}.exit{position:absolute;top:12px;right:12px;font-size:16px;padding:12px 18px;min-height:52px}
+.undo{position:absolute;left:14px;bottom:14px;font-size:17px;padding:14px 18px;min-height:56px}
+.done{position:absolute;right:18px;bottom:18px;font-size:34px;padding:22px 44px;background:#dff3e2}
+.next{position:absolute;right:18px;top:76px;text-align:center}
+#log{max-width:1100px;margin:0 auto 20px;padding:0 12px;font-size:14px;color:#333}
+input[type=text]{font-size:20px;padding:12px;min-height:52px;border:2px solid #888;border-radius:10px}
+button:focus-visible,input:focus-visible{outline:4px solid #1a5fb4;outline-offset:3px}
+.flash{animation:fl .8s}@media(prefers-reduced-motion:reduce){.flash{animation:none}.pacebar>div{transition:none}}@keyframes fl{0%{background:#c9efcf}100%{background:#fff}}
+.chips{display:flex;gap:10px;overflow-x:auto;padding:8px 4px;scrollbar-width:thin;height:76px;align-items:center;scroll-snap-type:x proximity}.chip{scroll-snap-align:start;white-space:nowrap}.chip{flex:0 0 auto;border-radius:999px;padding:12px 22px;font-size:19px;border:2px solid #767676;background:#fff;cursor:pointer;min-height:52px}.chip.sel{border:3px solid #2e7d3b;background:#eef7ee;font-weight:700}
+.cardrow{display:flex;align-items:center;gap:12px;justify-content:center}.bigcard{flex:1;max-width:520px;text-align:center;border:2px solid #767676;border-radius:20px;padding:26px 10px;font-size:32px;background:#fff}.arrow{font-size:34px;border-radius:50%;width:64px;height:64px;border:2px solid #767676;background:#fff;flex:0 0 auto}.dots2{text-align:center;font-size:20px;letter-spacing:6px;margin-top:8px}
+.handle{font-size:28px;color:#888;cursor:grab;padding:6px 12px;touch-action:none;user-select:none}
+.taskrow{display:grid;grid-template-columns:56px minmax(160px,320px) 180px 1fr;align-items:center;gap:10px}.taskrow .time{display:flex;align-items:center;justify-content:center;gap:8px}.taskrow .del{justify-self:end}
+@media(max-width:640px){.taskrow{grid-template-columns:44px minmax(110px,1fr) 150px auto}}
+</style></head><body>
+<div id="stage"></div><div id="live" aria-live="polite" style="position:absolute;left:-9999px"></div>
+<script>
+const $=s=>document.querySelector(s);
+const speed=1, pace='A';
+let presets=[
+ {name:'あさの じゅんび',mode:'mabusu',tasks:[['👕','きがえ',5],['🪥','はみがき',5],['🍚','あさごはん',15],['🎒','もちもの',5]]},
+ {name:'ねる じゅんび',mode:'mae',tasks:[['🛁','おふろ',15],['🪥','はみがき',5],['📖','えほん',10]]}];
+let PALETTE=[['👕','きがえ',5],['🪥','はみがき',5],['🍚','ごはん',15],['🎒','もちもの',5],['🛁','おふろ',15],['📖','えほん',10],['🚽','トイレ',5],['👟','くつ',3]];
+let paletteEdit=false;let editReturn='settings';let isNew=false;
+let view='list', cur=0, goalMin=40, mode='mabusu', run=null, timer=null, lastLog='';
+function log(m){lastLog=m;const l=$('#live');if(l)l.textContent=m;}
+function fmtClock(min){const d=new Date();const t=new Date(d.getTime()+min*60000);const h=t.getHours();const ap=h<12?'ごぜん':'ごご';const h12=h%12===0?12:h%12;return ap+h12+':'+String(t.getMinutes()).padStart(2,'0');}
+function fmtClock24(min){const d=new Date();const t=new Date(d.getTime()+min*60000);return String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0');}
+function total(p){return p.tasks.reduce((a,t)=>a+t[2],0);}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function render(){
+ const st=$('#stage');
+ if(view==='list'){
+  const p=presets[cur];
+  st.innerHTML=`<div class="screen">
+   <button class="btn exit" aria-label="せってい" onclick="view='settings';log('スタート→せってい');render()">⚙</button>
+   <div style="text-align:center;margin-top:30px">
+    <p class="mid">ゴール</p>
+    <div style="font-size:110px;font-weight:800;line-height:1.05">${fmtClock(goalMin)}</div>
+    <p class="mid">${goalMin}ぷんご／あまった じかん ${goalMin-total(p)}ぷん</p>
+    <div class="row" style="justify-content:center;font-size:26px">
+    <select aria-label="ごぜんごご" style="font-size:26px;padding:10px" onchange="setGoalParts(this.value,null,null)"><option ${goalAP()==='ごぜん'?'selected':''}>ごぜん</option><option ${goalAP()==='ごご'?'selected':''}>ごご</option></select>
+    <select aria-label="じ" style="font-size:26px;padding:10px" onchange="setGoalParts(null,this.value,null)">${Array.from({length:12},(_,i)=>i+1).map(h=>`<option ${goalH()===h?'selected':''}>${h}</option>`).join('')}</select>じ
+    <select aria-label="ふん" style="font-size:26px;padding:10px" onchange="setGoalParts(null,null,this.value)">${[0,5,10,15,20,25,30,35,40,45,50,55].map(m=>`<option value="${m}" ${goalM()===m?'selected':''}>${String(m).padStart(2,'0')}</option>`).join('')}</select>ふん
+   </div>
+    <button class="btn" style="font-size:44px;background:#dff3e2;width:70%;margin-top:22px" ${p.tasks.length===0?'disabled':''} onclick="startRun()">▶ はじめる</button>
+    <p class="small" style="margin-top:18px">${esc(p.name)}（${p.tasks.length}つ・${total(p)}ぷん）</p>
+    <div class="cardrow"><button class="arrow" aria-label="まえの じゅんび" onclick="cur=(cur+presets.length-1)%presets.length;render()">‹</button><div class="bigcard">${esc(p.name)}<div class="small">${p.tasks.length}つ・${total(p)}ぷん</div></div><button class="arrow" aria-label="つぎの じゅんび" onclick="cur=(cur+1)%presets.length;render()">›</button></div><div class="dots2">${presets.map((_,i)=>i===cur?'●':'○').join('')}</div>
+   </div></div>`;
+ }
+ if(view==='settings'){
+  st.innerHTML=`<div class="screen"><div class="mid">せってい</div><div class="col" style="margin-top:18px">
+   <p class="small">じゅんびを へんしゅう</p>
+   <div class="cardrow"><button class="arrow" aria-label="まえの じゅんび" onclick="cur=(cur+presets.length-1)%presets.length;render()">‹</button><button class="bigcard" onclick="goEdit(cur)">${esc(presets[cur].name)}<div class="small">${presets[cur].tasks.length}つ・${total(presets[cur])}ぷん／タップで へんしゅう</div></button><button class="arrow" aria-label="つぎの じゅんび" onclick="cur=(cur+1)%presets.length;render()">›</button></div><div class="dots2">${presets.map((_,i)=>i===cur?'●':'○').join('')}</div>
+   <button class="btn" onclick="addPreset()">＋ あたらしく つくる</button>
+   <button class="btn" onclick="view='palette';log('せってい→いつものタスクの編集');render()">いつものタスクを へんしゅう</button>
+   <button class="btn" onclick="view='list';log('せってい→スタート');render()">もどる</button>
+   <p class="small" style="text-align:center;color:#777">じゅんび 0.1.7</p>
+  </div></div>`;
+ }
+ if(view==='edit'){
+  const p=presets[cur];
+  st.innerHTML=`<div class="screen"><div class="mid">${isNew?'あたらしい じゅんび':esc(p.name)+'の へんしゅう'}</div>
+   ${isNew?`<div class="row" style="margin:12px 0"><label class="mid">なまえ <input type="text" value="${esc(p.name)}" onchange="presets[cur].name=this.value;render()"></label></div>`:''}
+   <p class="small">タスクを ならべるのが いちばん だいじ</p><div class="col">`+
+   p.tasks.map((t,i)=>`<div class="box taskrow" data-task="${i}"><span class="handle" role="button" tabindex="0" aria-label="${esc(t[1])}をドラッグしてならべかえ" onpointerdown="dragStart(event,${i})">≡</span><span>${t[0]} ${esc(t[1])}</span>
+     <span class="time"><button aria-label="${esc(t[1])}を1ぷんへらす" onclick="chTime(${i},-1)">−</button><span>${t[2]}ぷん</span><button aria-label="${esc(t[1])}を1ぷんふやす" onclick="chTime(${i},1)">＋</button></span>
+     <button class="del" aria-label="${esc(t[1])}をけす" onclick="delTask(${i})">✕ けす</button></div>`).join('')+
+   `<div class="row"><span>いつものタスク:</span>${PALETTE.map((t,k)=>`<button class="btn" style="font-size:17px" onclick="addPalette(${k})">${t[0]} ${t[1]}</button>`).join('')}</div>
+    <div class="row"><label>タスク名 <input type="text" id="newname" placeholder="例: きがえ"></label><button class="btn" onclick="addTask()">＋ ついか</button></div>
+    <hr><p class="small">せってい（たまに かえる）</p>
+    ${isNew?'':`<div class="row"><label>なまえ <input type="text" value="${esc(p.name)}" onchange="presets[cur].name=this.value;render()"></label></div>`}
+    <div class="row"><span>あまりじかん:</span>
+    ${[['mae','まえに おく'],['mabusu','まぶす']].map(m=>`<button class="btn ${p.mode===m[0]?'sel':''}" aria-pressed="${p.mode===m[0]}" style="font-size:17px" onclick="presets[cur].mode='${m[0]}';render()">${p.mode===m[0]?'✓ ':''}${m[1]}</button>`).join('')}</div>
+    ${isNew?'':`<div class="row"><button class="btn" style="color:#b00020" onclick="delPreset()">この じゅんびを けす</button></div>`}
+    <button class="btn" onclick="view=editReturn;log('編集→せってい');render()">もどる</button></div></div>`;
+ }
+ if(view==='palette'){
+  st.innerHTML=`<div class="screen"><div class="mid">いつものタスクの へんしゅう</div>
+   <p class="small">ここにあるタスクは、どの準備にもタップで入れられます</p><div class="col">`+
+   PALETTE.map((t,k)=>`<div class="box taskrow" style="grid-template-columns:minmax(160px,320px) 220px 1fr"><span>${t[0]} ${esc(t[1])}</span>
+    <span class="time"><button aria-label="${esc(t[1])}の時間を減らす" ${t[2]<=1?'disabled':''} onclick="chgPalette(${k},-1)">−</button> <input type="number" min="1" max="120" value="${t[2]}" style="width:70px" aria-label="${esc(t[1])}の時間（分）" onchange="setPaletteMin(${k},this.value)">ぷん <button aria-label="${esc(t[1])}の時間を増やす" ${t[2]>=120?'disabled':''} onclick="chgPalette(${k},1)">＋</button></span>
+    <button class="del" aria-label="${esc(t[1])}をいつものタスクから消す" onclick="delPalette(${k})">✕ けす</button></div>`).join('')+
+   `<div class="row"><label>タスク名 <input type="text" id="palname" placeholder="例: はみがき"></label><button class="btn" onclick="addPaletteTask()">＋ ついか</button></div>
+   <button class="btn" onclick="view='settings';log('いつものタスクの編集→せってい');render()">もどる</button></div></div>`;
+ }
+ if(view==='run'&&run) renderRun();
+ if(view==='confirm'){
+  st.innerHTML=`<div class="screen"><div class="box" style="margin:110px auto;max-width:560px;text-align:center;display:block">
+   <div class="mid">いまの じゅんびを おわりに しますか</div><div class="row" style="margin-top:20px">
+   <button class="btn" autofocus style="flex:1" onclick="view='run';log('終了確認→実行中へ戻る');render()">つづける</button>
+   <button class="btn" style="flex:1" onclick="stopRun();view='list';log('終了確認→一覧');render()">おわる</button></div></div></div>`;
+ }
+ if(view==='complete'){
+  const p=presets[cur];
+  st.innerHTML=`<div class="screen" id="comp"><div style="text-align:center;margin-top:60px">
+   <div style="font-size:64px">${p.tasks.map(t=>t[0]).join(' ')}</div>
+   <div class="dots" style="font-size:40px">${p.tasks.length<=12?'● '.repeat(p.tasks.length):p.tasks.length+'こ'}</div>
+   <div class="big">ぜんぶ おわり</div>
+   <div class="row" style="justify-content:center;margin-top:24px">
+   <button class="btn" onclick="stopRun();view='list';log('全部終わり→一覧');render()">おわる</button></div></div></div>`;
+ }
+}
+function goalDate(){return new Date(Date.now()+goalMin*60000);}
+function goalAP(){return goalDate().getHours()<12?'ごぜん':'ごご';}
+function goalH(){const h=goalDate().getHours()%12;return h===0?12:h;}
+function goalM(){return Math.round(goalDate().getMinutes()/5)*5%60;}
+function setGoalParts(ap,h,m){const d=goalDate();let hh=d.getHours();if(ap)hh=(ap==='ごご'?12:0)+(hh%12);if(h!==null)hh=(hh>=12?12:0)+(Number(h)%12);const mm=m!==null?Number(m):d.getMinutes();const now=new Date();let diff=(hh*60+mm)-(now.getHours()*60+now.getMinutes());if(diff<=0)diff+=1440;goalMin=diff;render();}
+function setGoalTime(v){if(!v)return;const[h,m]=v.split(':').map(Number);const now=new Date();let d=(h*60+m)-(now.getHours()*60+now.getMinutes());if(d<=0)d+=1440;goalMin=d;render();}
+function goEdit(i){cur=i;isNew=false;editReturn='settings';view='edit';log('せってい→編集');render();}
+function addPreset(){presets.push({name:'あたらしい じゅんび',mode:'mabusu',tasks:[]});cur=presets.length-1;isNew=true;editReturn='settings';view='edit';log('せってい→新しい準備の編集');render();}
+function chTime(i,d){const t=presets[cur].tasks[i];t[2]=Math.max(1,t[2]+d);render();}
+let dragIdx=-1,dragTarget=-1;
+function dragStart(e,i){dragIdx=i;dragTarget=i;e.preventDefault();
+const moveEv=ev=>{const el=document.elementFromPoint(ev.clientX,ev.clientY);const box=el&&el.closest?el.closest('[data-task]'):null;
+ document.querySelectorAll('[data-task]').forEach(b=>b.style.outline='');
+ if(box){dragTarget=Number(box.dataset.task);box.style.outline='3px solid #2e7d3b';}};
+const up=()=>{document.removeEventListener('pointermove',moveEv);document.removeEventListener('pointerup',up);
+ if(dragTarget>=0&&dragTarget!==dragIdx){const tasks=presets[cur].tasks;const[t]=tasks.splice(dragIdx,1);tasks.splice(dragTarget,0,t);}
+ dragIdx=-1;dragTarget=-1;render();};
+document.addEventListener('pointermove',moveEv);document.addEventListener('pointerup',up);}
+function move(i,d){const t=presets[cur].tasks,j=i+d;if(j<0||j>=t.length)return;[t[i],t[j]]=[t[j],t[i]];render();}
+function delTask(i){presets[cur].tasks.splice(i,1);render();}
+function addTask(){const n=$('#newname').value.trim()||'タスク';presets[cur].tasks.push(['⭐',n,5]);render();}
+function startRun(){acquireWake();
+ const p=presets[cur], buf=Math.max(0,goalMin-total(p));
+ run={idx:0,elapsed:0,total:0,startAt:Date.now(),taskStart:0,freeStart:0,goal:goalMin,startClock:fmtClock(p.mode==='mae'?buf:0),mode:p.mode,free:p.mode==='mae'?buf:0,
+      freeStart:p.mode==='mae'?buf:0,alloc:p.tasks.map(t=>t[2]+(p.mode==='mabusu'&&p.tasks.length?buf/p.tasks.length:0))};
+ view='run';log('開始設定→'+(run.free>0?'自由時間':'実行中'));
+ clearInterval(timer);timer=setInterval(tick,250);render();
+}
+function addPalette(k){presets[cur].tasks.push([...PALETTE[k]]);render();}
+function delPalette(k){PALETTE.splice(k,1);render();}
+function addPaletteTask(){const n=$('#palname').value.trim();if(!n)return;PALETTE.push(['⭐',n,5]);render();}
+function chgPalette(k,d){PALETTE[k][2]=Math.max(1,Math.min(120,PALETTE[k][2]+d));render();}
+function setPaletteMin(k,v){PALETTE[k][2]=Math.max(1,Math.min(120,Number(v)||1));render();}
+function delPreset(){if(presets.length<=1){alert('さいごの1つは けせません');return;}if(!confirm('この じゅんびを けしますか'))return;presets.splice(cur,1);cur=0;view='settings';log('編集→せってい（削除）');render();}
+function stopRun(){if(wakeLock){wakeLock.release().catch(()=>{});wakeLock=null;}clearInterval(timer);run=null;}
+function tick(){
+ if(!run||view!=='run')return;
+ run.total=(Date.now()-run.startAt)/60000;
+ if(run.free>0){const left=run.freeStart-run.total;if(left<=0){run.free=0;run.taskStart=run.total;log('自由時間→実行中（自動切り替え＋区切りの音）');beep();}else run.free=left;}
+ else run.elapsed=run.total-run.taskStart;
+ renderRun();
+}
+function beep(){try{const c=new(window.AudioContext||window.webkitAudioContext)();const o=c.createOscillator();o.frequency.value=880;o.connect(c.destination);o.start();o.stop(c.currentTime+0.3);}catch(e){}}
+function remainingTasks(){const a=presets[cur].tasks.slice(run.idx).reduce((x,t)=>x+t[2],0);return Math.max(0,a-run.elapsed);}
+function renderRun(){
+ const p=presets[cur],st=$('#stage');const foc=document.activeElement&&document.activeElement.textContent;
+ if(run.free>0){
+  st.innerHTML=`<div class="screen"><button class="btn exit" onclick="view='confirm';render()">おわる</button>
+   <div style="text-align:center;margin-top:60px"><div class="mid">じゆうじかん</div>
+   <div style="font-size:72px;font-weight:800;line-height:1.1">あと ${Math.ceil(run.free)}ぷん</div>
+   <p class="mid">${run.startClock}から ${p.tasks[0][0]} ${esc(p.tasks[0][1])}</p>
+   <div class="dots">${p.tasks.length<=12?'○ '.repeat(p.tasks.length):p.tasks.length+'こ'}</div></div></div>`;return;
+ }
+ const t=p.tasks[run.idx], alloc=run.alloc[run.idx];
+ const goalLeft=run.goal-run.total;
+ const late=remainingTasks()>goalLeft;
+ const ratio=Math.min(1,run.elapsed/Math.max(alloc,0.01));
+ const color=late?'#b25e09':ratio>=0.9?'#b25e09':ratio>=0.7?'#9a7b00':'#2e7d3b';
+ const status='';
+ const leftTxt=`${status}あと ${Math.max(0,Math.ceil(alloc-run.elapsed))}ぷん`;
+ const pct=Math.round((late?1:ratio)*100);
+ let paceHtml='';
+ if(pace==='A')paceHtml=`<div style="text-align:center;font-size:72px;font-weight:800;line-height:1.1;color:${color}">${leftTxt}</div><div class="pacebar" role="progressbar" aria-label="このタスクの進み具合" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct)}" style="margin:12px 60px 8px"><div style="width:${pct}%;background:${color}"></div></div>`;
+ if(pace==='B')paceHtml=`<div class="band" style="margin:20px 90px;background:linear-gradient(90deg,${color} ${pct}%,#ddd ${pct}%)">${leftTxt}</div>`;
+ if(pace==='C')paceHtml=`<div class="ring" style="background:conic-gradient(${color} 0 ${pct}%,#ddd ${pct}% 100%)"><div>${leftTxt}</div></div>`;
+ const next=p.tasks[run.idx+1];
+ st.innerHTML=`<div class="screen" ${late?'style="background:#fff3e0"':''}>
+  ${late?`<div style="background:#b25e09;color:#fff;border-radius:12px;padding:10px 16px;font-size:22px;text-align:center;margin-bottom:8px">ゴールまで あと ${Math.max(0,Math.ceil(goalLeft))}ぷん</div>`:''}
+  <button class="btn exit" onclick="view='confirm';render()">おわる</button>
+  ${next?`<div class="next">つぎ<br><span style="font-size:42px">${next[0]}</span></div>`:''}
+  <div class="dots" aria-label="${run.idx+1}/${p.tasks.length}タスク">${p.tasks.length<=12?p.tasks.map((_,i)=>i<run.idx?'●':'○').join(' '):''} <span class="small">${run.idx+1}/${p.tasks.length}</span></div>
+  <div style="text-align:center;margin-top:8px"><div style="font-size:56px">${t[0]}</div><div class="big">${esc(t[1])}</div></div>
+  ${paceHtml}
+  <button class="btn undo" ${run.idx===0?'disabled':''} onclick="undo()">ひとつ もどる</button>
+  <button class="btn done" onclick="done()">できた</button></div>`;
+ if(foc){const b=[...st.querySelectorAll('button')].find(x=>x.textContent===foc);if(b&&document.activeElement===document.body)b.focus();}
+}
+function done(){
+ const p=presets[cur];
+ run.idx++;run.elapsed=0;run.taskStart=run.total;
+ // 予実でバッファ再配分（まぶす）
+ if(run.mode==='mabusu'&&run.idx<p.tasks.length){
+  const left=run.goal-run.total;const rest=p.tasks.slice(run.idx);
+  const buf=Math.max(0,left-rest.reduce((a,t)=>a+t[2],0));
+  rest.forEach((t,k)=>run.alloc[run.idx+k]=t[2]+buf/rest.length);
+ }
+ if(run.idx>=p.tasks.length){view='complete';log('実行中→全部終わり');}
+ else log('できた→次タスク（残り時間でバッファ再配分）');
+ render();
+ const c=document.querySelector('.screen');if(c)c.classList.add('flash');
+}
+function realloc(){const p=presets[cur];if(run.mode!=='mabusu')return;const left=run.goal-run.total;const rest=p.tasks.slice(run.idx);const buf=Math.max(0,left-rest.reduce((a,t)=>a+t[2],0));rest.forEach((t,k)=>run.alloc[run.idx+k]=t[2]+buf/rest.length);}
+function undo(){if(run.idx===0)return;run.idx--;run.elapsed=0;run.taskStart=run.total;realloc();log('ひとつ もどる→直前タスクを未完了へ（時間は巻き戻さず再配分）');render();}
+function undoComplete(){view='run';run.idx=presets[cur].tasks.length-1;run.elapsed=0;realloc();log('全部終わり→最後のタスクへ戻る（再配分）');render();}
+try{const saved=JSON.parse(localStorage.getItem('junbi-v1'));if(saved&&saved.presets&&saved.presets.length){presets=saved.presets;PALETTE=saved.palette||PALETTE;cur=Math.min(saved.cur||0,presets.length-1);goalMin=saved.goalMin||40;}}catch(e){}
+function save(){try{localStorage.setItem('junbi-v1',JSON.stringify({presets,palette:PALETTE,cur,goalMin}));}catch(e){}}
+const _render=render;render=function(){save();_render();};
+let wakeLock=null;
+async function acquireWake(){try{if('wakeLock' in navigator)wakeLock=await navigator.wakeLock.request('screen');}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&run)acquireWake();});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+render();log('スタート画面から開始');
+</script></body></html>
