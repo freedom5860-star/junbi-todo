@@ -27,6 +27,7 @@ button,input,select{font:inherit; color:inherit}
 button{cursor:pointer}
 button:disabled{cursor:default; color:var(--muted); background:#efeee9; border-style:dashed}
 :focus-visible{outline:3px solid var(--focus); outline-offset:2px}
+button:active{filter:brightness(.94)}
 .btn{
   min-height:48px; padding:10px 24px; border:2px solid var(--line); border-radius:999px;
   background:var(--surface); font-size:18px; font-weight:700;
@@ -57,7 +58,7 @@ button:disabled{cursor:default; color:var(--muted); background:#efeee9; border-s
 
 /* 設定 */
 .preset-grid{display:grid; grid-template-columns:1fr 1fr; gap:24px; margin:auto 0}
-.preset-card{background:var(--surface); border:2px solid var(--line-soft); border-radius:12px; padding:32px 24px; text-align:left}
+.preset-card{background:var(--surface); border:2px solid var(--line); border-radius:12px; padding:32px 24px; text-align:left}
 .preset-card .name{font-size:36px; font-weight:800; margin-bottom:32px}
 .preset-card .btn{width:100%}
 .preset-scroll{display:flex; gap:24px; overflow-x:auto; padding:8px 4px 16px; scroll-snap-type:x proximity}
@@ -195,6 +196,22 @@ dialog .row{justify-content:center}
   dialog{padding:20px}
   dialog h2{font-size:24px; margin-bottom:16px}
 }
+
+@media (max-width:799px){
+  .usual-bottom{flex-wrap:wrap}
+  .task-head{display:none}
+  .task-row{grid-template-columns:48px minmax(80px,1fr) 100px; row-gap:4px}
+  .task-row .handle{grid-row:1; grid-column:1}
+  .task-row>span:nth-child(2){grid-row:1; grid-column:2}
+  .task-row .row-btn[data-del]{grid-row:1; grid-column:3}
+  .task-row .stepper{grid-row:2; grid-column:1 / 3; justify-content:flex-start}
+  .move-btns{grid-row:3; grid-column:2 / 4}
+  .usual .task-head{display:grid}
+  .usual .task-row{grid-template-columns:minmax(120px,1fr) 190px 110px}
+  .usual .task-row>span:first-child{grid-row:auto; grid-column:auto}
+  .usual .task-row .row-btn[data-pdel]{grid-row:auto; grid-column:auto}
+  .usual .task-row .stepper{grid-row:auto; grid-column:auto; justify-content:center}
+}
 @media (max-width:640px){
   .start-grid{grid-template-columns:1fr}
   .preset-grid{grid-template-columns:1fr}
@@ -211,6 +228,7 @@ dialog .row{justify-content:center}
   .usual .task-row .stepper{grid-row:2; grid-column:1 / 3; justify-content:flex-start}
   .goal-clock{font-size:64px}
   .hero-min{font-size:64px}
+  .usual .task-head{display:none}
 }
 </style>
 </head>
@@ -227,8 +245,12 @@ const DEFAULTS = {
     {name:"あさのじゅんび", mode:"mae",   tasks:[["👕","きがえ",5],["🪥","はみがき",5],["🍚","ごはん",15],["🎒","もちもの",5]]},
     {name:"ねる じゅんび",  mode:"mabusu",tasks:[["🛁","おふろ",15],["🪥","はみがき",5],["📖","えほん",10]]}
   ],
-  palette: [["👕","きがえ",5],["🪥","はみがき",5],["🍚","ごはん",15],["🎒","もちもの",5],
-            ["🛁","おふろ",15],["📖","えほん",10],["🚽","トイレ",5],["👟","くつ",3]],
+  palette: [["👕","きがえ",5],["🚽","トイレ",5],["🪥","ハブラシ",5],["✨","ハブラシしあげ",5],
+            ["🪮","ねぐせなおし",5],["💧","すいとう",5],["👝","いどポケ",5],["👟","うわばき",5],
+            ["📝","しゅくだい",5],["📓","かんド・かんノ",5],["🧮","さんプリ",5],["📖","おんどく",5],
+            ["🛁","おふろ",5],["🧵","フロス",5],["🦷","フロスしあげ",5],["👃","はなそうじ",5],
+            ["🥤","のみもの",5],["🚽","トイレ",5],["👂","耳そうじ",5]],
+  paletteSeed: "2027-01-01-19",
   cur: 0, goalMin: 40
 };
 
@@ -249,6 +271,17 @@ function sanitize(data){
     }));
   }
   if(Array.isArray(data.palette)) d.palette = data.palette.map(sanitizeTask).filter(Boolean);
+  // 事前登録19件の初回反映：既存の保存がある場合は、不足分だけを末尾へ足す（既存の並び・時間・カスタムは保持）。
+  // 反映済み印 paletteSeed がある保存には再び足さないため、後で消した分が復活しない。
+  if(data.paletteSeed !== DEFAULTS.paletteSeed){
+    const counts = {};
+    d.palette.forEach(t => { counts[t[1]] = (counts[t[1]] || 0) + 1; });
+    DEFAULTS.palette.forEach(t => {
+      if((counts[t[1]] || 0) > 0){ counts[t[1]]--; }
+      else d.palette.push([...t]);
+    });
+  }
+  d.paletteSeed = DEFAULTS.paletteSeed;
   if(Number.isFinite(data.goalMin)) d.goalMin = Math.max(1, Math.min(1440, Math.round(data.goalMin)));
   d.cur = d.presets.length ? Math.max(0, Math.min(d.presets.length - 1, Math.round(Number(data.cur)) || 0)) : 0;
   return d;
@@ -267,7 +300,7 @@ function saveNoticeHtml(){
 let view = "start";           // start / settings / edit / usual / free / running / done
 let editIndex = -1, editIsNew = false;
 let run = null;               // 実行中状態（保存しない）
-let timer = null, wakeLock = null, audioCtx = null;
+let timer = null, wakeLock = null, audioCtx = null, paceOsc = null;
 
 function announce(msg){ $("#live").textContent = msg; }
 function totalMin(p){ return p.tasks.reduce((a,t) => a + t[2], 0); }
@@ -290,7 +323,7 @@ function focusSelector(el){
   if(!el || el === document.body || !el.closest || !el.closest("#stage")) return null;
   if(el.id) return "#" + el.id;
   for(const attr of ["data-edit","data-inc","data-dec","data-del","data-up","data-down",
-                     "data-pick","data-pinc","data-pdec","data-pdel","data-mode"]){
+                     "data-pick","data-pinc","data-pdec","data-pdel","data-mode","data-card"]){
     if(el.hasAttribute && el.hasAttribute(attr))
       return "[" + attr + "='" + el.getAttribute(attr) + "']";
   }
@@ -336,7 +369,7 @@ function startHtml(){
   <div class="start-grid">
     <section class="card" aria-label="ゴールじかん">
       <div class="goal-clock">${esc(fmtClock(g))}</div>
-      ${p ? `<div class="buffer${buffer < 0 ? " short" : ""}">${buffer >= 0 ? "あまった じかん " + buffer + "ぷん" : "たりない じかん " + (-buffer) + "ぷん"}</div>`
+      ${p ? `<div class="buffer${buffer < 0 ? " short" : ""}">${buffer >= 0 ? "あまった じかん " + buffer + "分" : "たりない じかん " + (-buffer) + "分"}</div>`
           : `<div class="buffer short">じゅんびは まだありません</div>`}
       ${p ? `<div class="selected-card"><span>${esc(presetName(p))}</span><span aria-hidden="true">✓</span></div>
       <div class="row" style="margin-top:16px">
@@ -354,8 +387,8 @@ function startHtml(){
         <select id="goal-h" aria-label="じ">
           ${Array.from({length:12},(_,i)=>i+1).map(h=>`<option value="${h}" ${h===h12?"selected":""}>${h}じ</option>`).join("")}
         </select>
-        <select id="goal-m" aria-label="ふん">
-          ${[0,5,10,15,20,25,30,35,40,45,50,55].map(m=>`<option value="${m}" ${m===m5?"selected":""}>${m}ふん</option>`).join("")}
+        <select id="goal-m" aria-label="分">
+          ${[0,5,10,15,20,25,30,35,40,45,50,55].map(m=>`<option value="${m}" ${m===m5?"selected":""}>${m}分</option>`).join("")}
         </select>
       </div>
       <div class="start-actions" style="margin-top:32px">
@@ -409,9 +442,9 @@ function settingsHtml(){
       </div>
     <div class="preset-scroll" id="preset-scroll" style="margin:auto 0">
       ${state.presets.map((p,i)=>`
-      <section class="preset-card${i===state.cur?" selected":""}" data-card="${i}" aria-label="${esc(presetName(p))}${i===state.cur?"（選択中）":""}">
-        <div class="name">${esc(presetName(p))}${i===state.cur?' <span aria-hidden="true">✓</span>':""}</div>
-      </section>`).join("")}
+      <button type="button" class="preset-card${i===state.cur?" selected":""}" data-card="${i}" aria-pressed="${i===state.cur}" aria-label="${esc(presetName(p))}${i===state.cur?"（選択中）":""}">
+        <span class="name">${esc(presetName(p))}${i===state.cur?' <span aria-hidden="true">✓</span>':""}</span>
+      </button>`).join("")}
     </div>
     <div class="toolbar">
       <button class="btn" id="prev-card">まえのカード</button>
@@ -422,7 +455,7 @@ function settingsHtml(){
       <button class="btn primary" id="edit-selected">カードを へんしゅう</button>
     </div>`;
   }
-  return `<h1 class="sr-only">せってい</h1>${saveNoticeHtml()}${body}<div class="version">じゅんび 0.2.0</div>`;
+  return `<h1 class="sr-only">せってい</h1>${saveNoticeHtml()}${body}<div class="version">じゅんび 0.2.1</div>`;
 }
 
 /* ---------- 編集 ---------- */
@@ -434,14 +467,14 @@ function taskRowsHtml(p){
       <span class="handle" data-drag="${i}" aria-hidden="true">≡</span>
       <span>${esc(t[0])} ${esc(t[1])}</span>
       <span class="stepper">
-        <button data-dec="${i}" aria-label="${esc(t[1])}を1ぷんへらす" ${t[2]<=1?"disabled":""}>−</button>
-        <span class="val">${t[2]}ぷん</span>
-        <button data-inc="${i}" aria-label="${esc(t[1])}を1ぷんふやす" ${t[2]>=120?"disabled":""}>＋</button>
+        <button data-dec="${i}" aria-label="${esc(t[1])}${dupSuffix(p.tasks,i)}を1分へらす" ${t[2]<=1?"disabled":""}>−</button>
+        <span class="val">${t[2]}分</span>
+        <button data-inc="${i}" aria-label="${esc(t[1])}${dupSuffix(p.tasks,i)}を1分ふやす" ${t[2]>=120?"disabled":""}>＋</button>
       </span>
-      <button class="row-btn" data-del="${i}" aria-label="${esc(t[1])}をけす">✕ けす</button>
+      <button class="row-btn" data-del="${i}" aria-label="${esc(t[1])}${dupSuffix(p.tasks,i)}をけす">✕ けす</button>
       <span class="move-btns">
-        <button class="row-btn" data-up="${i}" aria-label="${esc(t[1])}をうえへ" ${i===0?"disabled":""}>うえへ</button>
-        <button class="row-btn" data-down="${i}" aria-label="${esc(t[1])}をしたへ" ${i===p.tasks.length-1?"disabled":""}>したへ</button>
+        <button class="row-btn" data-up="${i}" aria-label="${esc(t[1])}${dupSuffix(p.tasks,i)}をうえへ" ${i===0?"disabled":""}>うえへ</button>
+        <button class="row-btn" data-down="${i}" aria-label="${esc(t[1])}${dupSuffix(p.tasks,i)}をしたへ" ${i===p.tasks.length-1?"disabled":""}>したへ</button>
       </span>
     </div>`).join("");
 }
@@ -491,12 +524,19 @@ function editHtml(){
     </div>
   </dialog>`;
 }
+
+function dupSuffix(list, idx){
+  const name = list[idx][1];
+  const nth = list.slice(0, idx + 1).filter(t => t[1] === name).length;
+  const total = list.filter(t => t[1] === name).length;
+  return total > 1 ? "（" + nth + "つめ）" : "";
+}
 function pickerDialogHtml(){
   return `<dialog id="picker-dialog" aria-labelledby="picker-title">
     <h2 id="picker-title">いつものタスクから ついか</h2>
     <div class="picker-list">
       ${state.palette.length ? state.palette.map((t,k)=>
-        `<button class="btn" data-pick="${k}">${esc(t[0])} ${esc(t[1])}（${t[2]}ぷん）</button>`).join("")
+        `<button class="btn" data-pick="${k}" aria-label="${esc(t[1])}${dupSuffix(state.palette,k)}を ついか（${t[2]}分）">${esc(t[0])} ${esc(t[1])}（${t[2]}分）</button>`).join("")
         : `<p>いつものタスクはまだありません</p>`}
     </div>
     <div class="row"><button class="btn" id="picker-close">とじる</button></div>
@@ -510,13 +550,13 @@ function usualHtml(){
     : `<div class="task-head" aria-hidden="true"><span>タスク</span><span style="text-align:center">じかん</span><span>けす</span></div>` +
       state.palette.map((t,k)=>`
       <div class="task-row">
-        <span>${esc(t[1])}</span>
+        <span>${esc(t[0])} ${esc(t[1])}</span>
         <span class="stepper">
-          <button data-pdec="${k}" aria-label="${esc(t[1])}を1ぷんへらす" ${t[2]<=1?"disabled":""}>−</button>
-          <span class="val">${t[2]}ぷん</span>
-          <button data-pinc="${k}" aria-label="${esc(t[1])}を1ぷんふやす" ${t[2]>=120?"disabled":""}>＋</button>
+          <button data-pdec="${k}" aria-label="${esc(t[1])}${dupSuffix(state.palette,k)}を1分へらす" ${t[2]<=1?"disabled":""}>−</button>
+          <span class="val">${t[2]}分</span>
+          <button data-pinc="${k}" aria-label="${esc(t[1])}${dupSuffix(state.palette,k)}を1分ふやす" ${t[2]>=120?"disabled":""}>＋</button>
         </span>
-        <button class="row-btn" data-pdel="${k}" aria-label="${esc(t[1])}をけす">✕ けす</button>
+        <button class="row-btn" data-pdel="${k}" aria-label="${esc(t[1])}${dupSuffix(state.palette,k)}をけす">✕ けす</button>
       </div>`).join("");
   return `<h1 class="sr-only">いつものタスクのへんしゅう</h1>
   <div class="task-list usual" style="flex:1">${rows}</div>
@@ -525,7 +565,7 @@ function usualHtml(){
       <label for="usual-name">なまえ</label>
       <input type="text" id="usual-name" placeholder="タスク名">
     </div>
-    <button class="btn primary" id="usual-add">なまえを いれて ついか（5ぷん）</button>
+    <button class="btn primary" id="usual-add">なまえを いれて ついか（5分）</button>
     <button class="btn" id="back-settings">もどる</button>
   </div>`;
 }
@@ -549,12 +589,13 @@ function startRun(){
     beeped: false,
     elapsedByIdx: p.tasks.map(()=>0)
   };
+  resetPaceSound();
   clearInterval(timer);
   timer = setInterval(tick, 250);
   if(run.freeUntil){
-    go("free", "じゆうじかん。あと" + Math.ceil((run.freeUntil - now) / 60000) + "ぷん");
+    go("free", "じゆうじかん。あと" + Math.ceil((run.freeUntil - now) / 60000) + "分");
   } else {
-    go("running", run.preset.tasks[0][1] + "。あと" + Math.ceil(run.alloc[0]) + "ぷん");
+    go("running", run.preset.tasks[0][1] + dupSuffix(run.preset.tasks,0) + "。あと" + Math.ceil(run.alloc[0]) + "分");
   }
 }
 function stopRun(){
@@ -589,44 +630,60 @@ function tick(){
     run.taskStartAt = run.freeUntil;
     run.freeUntil = null;
     if(!run.beeped){ run.beeped = true; beep(); }
+    resetPaceSound();
     const dlg = $("#end-dialog");
     const dialogOpen = dlg && dlg.open;
-    go("running", run.preset.tasks[0][1] + "。あと" + Math.max(0, Math.ceil(taskLeftMin())) + "ぷん");
+    go("running", run.preset.tasks[0][1] + dupSuffix(run.preset.tasks,0) + "。あと" + Math.max(0, Math.ceil(taskLeftMin())) + "分");
     if(dialogOpen) openEndDialog();
     return;
   }
   if(view === "free" || view === "running") updateClock();
+}
+
+function paceLevel(){
+  const ratio = Math.min(1, Math.max(0, taskElapsedMin() / Math.max(run.alloc[run.idx], 0.01)));
+  const goalOver = goalLeftMin() < 0;
+  const late = !goalOver && remainingAllocMin() > goalLeftMin() + 1/60;
+  return (late || ratio >= 0.9) ? 2 : ratio >= 0.7 ? 1 : 0;
+}
+function resetPaceSound(){
+  if(!run) return;
+  run.paceLevel = paceLevel();
 }
 function updateClock(){
   const el = $("#hero-min");
   if(!el || !run) return;
   if(view === "free"){
     const left = Math.max(0, Math.ceil((run.freeUntil - Date.now()) / 60000));
-    el.textContent = "あと " + left + "ぷん";
+    el.textContent = "あと " + left + "分";
     return;
   }
   const left = Math.max(0, Math.ceil(taskLeftMin()));
-  el.textContent = "あと " + left + "ぷん";
+  el.textContent = "あと " + left + "分";
   const ratio = Math.min(1, Math.max(0, taskElapsedMin() / Math.max(run.alloc[run.idx], 0.01)));
   const goalOver = goalLeftMin() < 0;
   const late = !goalOver && remainingAllocMin() > goalLeftMin() + 1/60;
   const fill = $("#pace-fill");
+  const level = (late || ratio >= 0.9) ? 2 : ratio >= 0.7 ? 1 : 0;
+  if(run.paceLevel === undefined) run.paceLevel = level;
+  if(level !== run.paceLevel) paceBeep();
+  run.paceLevel = level;
   if(fill){
     fill.style.width = (ratio * 100) + "%";
-    fill.style.background = (late || ratio >= 0.9) ? "var(--orange)"
-      : ratio >= 0.7 ? "var(--amber)" : "var(--green)";
+    fill.style.background = level === 2 ? "var(--orange)"
+      : level === 1 ? "var(--amber)" : "var(--green)";
     fill.parentElement.setAttribute("aria-valuenow", String(Math.round(ratio * 100)));
   }
   document.body.classList.toggle("goal-over", goalOver);
   const band = $("#late-band");
   if(band){
     band.hidden = !late;
-    if(late) band.textContent = "ゴールまで あと " + Math.max(0, Math.ceil(goalLeftMin())) + "ぷん";
+    if(late) band.textContent = "ゴールまで あと " + Math.max(0, Math.ceil(goalLeftMin())) + "分";
   }
   const pill = $("#remain-pill");
   if(pill){
     pill.hidden = !late;
-    if(late) pill.textContent = "のこりのタスクぜんぶで " + Math.ceil(remainingBaseMin()) + "ぷん";
+    if(late) pill.textContent = "のこりのタスクぜんぶで " + Math.ceil(remainingBaseMin()) + "分";
   }
 }
 function freeHtml(){
@@ -635,8 +692,8 @@ function freeHtml(){
   return `<h1 class="sr-only">じゆうじかん</h1>
   <div class="center-wrap">
     <section class="hero-card" aria-label="じゆうじかん">
-      <div class="hero-min" id="hero-min">あと ${left}ぷん</div>
-      <div class="hero-sub">${esc(fmtClock(new Date(run.freeUntil)))}から ${esc(t[1])}</div>
+      <div class="hero-min" id="hero-min">あと ${left}分</div>
+      <div class="hero-sub">${esc(fmtClock(new Date(run.freeUntil)))}から ${esc(t[1])}<span class="sr-only">${dupSuffix(run.preset.tasks,0)}</span></div>
     </section>
     <div class="child-actions" style="justify-content:flex-end">
       <button class="btn" id="end-btn">おわる</button>
@@ -653,17 +710,17 @@ function runningHtml(){
   const color = (late || ratio >= 0.9) ? "var(--orange)" : ratio >= 0.7 ? "var(--amber)" : "var(--green)";
   return `<h1 class="sr-only">じゅんび</h1>
   <div class="center-wrap">
-    <div class="late-band" id="late-band" ${late ? "" : "hidden"}>ゴールまで あと ${Math.max(0, Math.ceil(goalLeftMin()))}ぷん</div>
+    <div class="late-band" id="late-band" ${late ? "" : "hidden"}>ゴールまで あと ${Math.max(0, Math.ceil(goalLeftMin()))}分</div>
     <section class="hero-card" aria-label="いまのタスク">
       <div class="done-count">できたかず ${run.idx}/${p.tasks.length}</div>
-      <div class="hero-min" id="hero-min">あと ${left}ぷん</div>
+      <div class="hero-min" id="hero-min">あと ${left}分</div>
       <div class="pace-track" role="progressbar" aria-label="このタスクのすすみぐあい"
            aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(ratio*100)}">
         <div class="pace-fill" id="pace-fill" style="width:${ratio*100}%;background:${color}"></div>
       </div>
-      <div class="task-name">${esc(t[1])}</div>
-      ${next ? `<div class="next-task">▶ ${esc(next[1])}</div>` : ""}
-      <div><span class="remain-pill" id="remain-pill" ${late ? "" : "hidden"}>のこりのタスクぜんぶで ${Math.ceil(remainingBaseMin())}ぷん</span></div>
+      <div class="task-name">${esc(t[1])}<span class="sr-only">${dupSuffix(p.tasks,run.idx)}</span></div>
+      ${next ? `<div class="next-task">▶ ${esc(next[1])}<span class="sr-only">${dupSuffix(p.tasks,run.idx+1)}</span></div>` : ""}
+      <div><span class="remain-pill" id="remain-pill" ${late ? "" : "hidden"}>のこりのタスクぜんぶで ${Math.ceil(remainingBaseMin())}分</span></div>
       <div class="child-actions">
         <button class="btn" id="undo-btn" ${run.idx === 0 ? "disabled" : ""}>ひとつ もどる</button>
         <button class="btn primary big" id="done-btn">できた</button>
@@ -702,6 +759,7 @@ function openEndDialog(){
   $("#end-cancel").focus();
 }
 function doneTask(){
+  doneBeep();
   run.elapsedByIdx[run.idx] = taskElapsedMin();
   run.idx++;
   run.taskStartAt = Date.now();
@@ -713,8 +771,9 @@ function doneTask(){
     return;
   }
   reallocMabusu();
+  resetPaceSound();
   const t = run.preset.tasks[run.idx];
-  go("running", t[1] + "。あと" + Math.max(0, Math.ceil(taskLeftMin())) + "ぷん");
+  go("running", t[1] + dupSuffix(run.preset.tasks, run.idx) + "。あと" + Math.max(0, Math.ceil(taskLeftMin())) + "分");
 }
 function undoTask(){
   if(run.idx === 0) return;
@@ -722,8 +781,9 @@ function undoTask(){
   // 時間は巻き戻さない：直前タスクで既に使った経過時間を保持して再開する
   run.taskStartAt = Date.now() - (run.elapsedByIdx[run.idx] || 0) * 60000;
   reallocMabusu();
+  resetPaceSound();
   const t = run.preset.tasks[run.idx];
-  go("running", t[1] + "。あと" + Math.max(0, Math.ceil(taskLeftMin())) + "ぷん");
+  go("running", t[1] + dupSuffix(run.preset.tasks, run.idx) + "。あと" + Math.max(0, Math.ceil(taskLeftMin())) + "分");
 }
 
 /* ---------- 音・消灯防止 ---------- */
@@ -733,17 +793,24 @@ function initAudio(){
     if(audioCtx.state === "suspended") audioCtx.resume();
   }catch(e){ /* 音が出ない環境ではそのまま */ }
 }
-function beep(){
+function tone(freq, delay, dur, vol){
   if(!audioCtx) return;
   try{
+    const t0 = audioCtx.currentTime + delay;
     const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-    o.frequency.value = 880;
-    g.gain.setValueAtTime(0.15, audioCtx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.4);
+    o.frequency.value = freq;
+    g.gain.setValueAtTime(vol, t0);
+    g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
     o.connect(g); g.connect(audioCtx.destination);
-    o.start(); o.stop(audioCtx.currentTime + 0.4);
+    o.start(t0); o.stop(t0 + dur); return o;
   }catch(e){ /* 音が出ない環境ではそのまま */ }
 }
+// 区切りの音（自由時間の終わり）：880Hzを1回
+function beep(){ initAudio(); tone(880, 0, 0.4, 0.15); }
+// できたの音：区切りと区別できる、急かさない2音（660Hz→880Hz、やわらかめ）
+function doneBeep(){ initAudio(); if(paceOsc){ try{ paceOsc.stop(); }catch(e){} paceOsc = null; } tone(660, 0, 0.18, 0.10); tone(880, 0.16, 0.28, 0.10); }
+// ペースバーの色が変わったときの音：低めの1音（520Hz、弱め）。色の変化ごとに1回だけ
+function paceBeep(){ initAudio(); paceOsc = tone(520, 0, 0.25, 0.08) || null; }
 async function acquireWake(){
   try{
     if("wakeLock" in navigator && !wakeLock){
